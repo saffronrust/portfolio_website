@@ -1672,19 +1672,6 @@ const quickCommands = [
         printLine('Achievements and theme progress reset.', 'soft');
         return;
       }
-      if (arg === 'test') {
-        const tier = ['milestone', 'grand', 'platinum'].includes(parts[1]) ? parts[1] : 'milestone';
-        const sampleCount = tier === 'platinum' ? ACHIEVEMENTS.length : tier === 'grand' ? 12 : 1;
-        const sampleMeta = {
-          milestone: { name: 'Preview: Milestone Unlock', desc: 'Default achievement animation (expanding ring + 14 sparks)' },
-          grand: { name: 'Preview: Grand Unlock', desc: 'Chip Master, True Fan, Rainbow Chaser & Oops' },
-          platinum: { name: 'Platinum Completionist', desc: `Every hidden CLI badge unlocked (${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length})` },
-        }[tier];
-        soundUnlock(tier);
-        triggerAchievementFx(sampleMeta, sampleCount, ACHIEVEMENTS.length, tier);
-        printLine(`Previewed "${tier}" achievement animation.`, 'accent');
-        return;
-      }
 
       const wrap = el('div', 'space-y-1.5 text-[11px] sm:text-xs');
       const total = ACHIEVEMENTS.length;
@@ -1702,7 +1689,7 @@ const quickCommands = [
         wrap.appendChild(row);
       }
 
-      wrap.appendChild(setAccentStyle(el('p', 'pt-1 text-[10px]', 'Saved locally. Use "achievements reset" or "achievements test [milestone|grand|platinum]".'), 'muted'));
+      wrap.appendChild(setAccentStyle(el('p', 'pt-1 text-[10px]', 'Saved locally in your browser. Use "achievements reset" to clear.'), 'muted'));
       appendBlock(wrap);
     };
 
