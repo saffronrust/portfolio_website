@@ -261,7 +261,7 @@ const quickCommands = [
     class="inline-flex items-center gap-1 rounded border border-zinc-800 bg-[var(--site-bg)] px-1.5 py-0.5 text-[10px] font-normal text-zinc-400 transition-colors group-hover:border-red-500/30"
     title="Unlocked terminal achievements"
   >
-    🏆 0/17
+    🏆 0/21
   </span>
   <kbd class="hidden rounded border border-zinc-800 bg-[var(--site-bg)] px-1.5 py-0.5 text-[10px] font-normal text-zinc-500 transition-colors group-hover:border-red-500/30 group-hover:text-zinc-400 sm:inline">
     Ctrl+K
@@ -313,6 +313,7 @@ const quickCommands = [
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const STORAGE_KEY = 'zjl-site-theme';
     const ACH_KEY = 'zjl-terminal-achievements';
+    const PLATINUM_KEY = 'zjl-terminal-platinum';
     const SOUND_KEY = 'zjl-terminal-sound';
     const HISTORY_KEY = 'zjl-terminal-history';
     const THEMES_TRIED_KEY = 'zjl-terminal-themes-tried';
@@ -333,10 +334,15 @@ const quickCommands = [
       { id: 'global_ricer', name: 'Full Stack Ricer', desc: 'Sync a theme across the entire site' },
       { id: 'rainbow_chaser', name: 'Rainbow Chaser', desc: 'Try all 5 themes (red, crt, ado, zzz, prx)' },
       { id: 'deep_reader', name: 'Deep Reader', desc: 'Scroll all the way to the bottom of the page' },
+      { id: 'hiring_manager', name: 'Hiring Manager', desc: 'Open View Full Résumé (/resume.pdf)' },
+      { id: 'curious_reader', name: 'Curious Reader', desc: 'Click an article link to saffronrust.blog' },
+      { id: 'networker', name: 'Networker', desc: 'Click a GitHub or LinkedIn profile link' },
       { id: 'audiophile', name: 'BIOS Chiptune', desc: 'Enable synthesized terminal sound effects' },
       { id: 'typo_king', name: 'Fat Fingers', desc: 'Trigger a typo suggestion' },
       { id: 'kernel_panic', name: 'Oops', desc: 'Survive rm -rf / and a full BIOS reboot' },
+      { id: 'lost_in_memory', name: 'Lost in Memory', desc: 'Find the BIOS 404 (ERR_0x404) page', optional: true },
     ];
+    const REQUIRED_ACHIEVEMENTS = ACHIEVEMENTS.filter((a) => !a.optional);
 
     const THEMES = {
       red: 'Crimson & Black (default)',
@@ -479,11 +485,18 @@ const quickCommands = [
       }
     } catch {}
 
+    let platinumAwarded = false;
+    try {
+      platinumAwarded = localStorage.getItem(PLATINUM_KEY) === 'true';
+    } catch {}
+
+    const allRequiredUnlocked = () => REQUIRED_ACHIEVEMENTS.every((a) => unlocked.has(a.id));
+
     const achBadge = document.getElementById('terminal-ach-badge');
     const updateAchBadge = () => {
       if (!achBadge) return;
       achBadge.textContent = `🏆 ${unlocked.size}/${ACHIEVEMENTS.length}`;
-      if (unlocked.size >= ACHIEVEMENTS.length) {
+      if (allRequiredUnlocked()) {
         achBadge.style.color = '#facc15';
         achBadge.style.borderColor = 'rgba(250, 204, 21, 0.55)';
       } else if (unlocked.size > 0) {
@@ -546,6 +559,7 @@ const quickCommands = [
       'true_fan',
       'rainbow_chaser',
       'kernel_panic',
+      'lost_in_memory',
     ]);
 
     const soundUnlock = (tier = 'milestone') => {
@@ -817,13 +831,18 @@ const quickCommands = [
 
       triggerAchievementFx(meta, unlocked.size, ACHIEVEMENTS.length, tier);
 
-      if (unlocked.size === ACHIEVEMENTS.length) {
+      if (!platinumAwarded && allRequiredUnlocked()) {
+        platinumAwarded = true;
+        try {
+          localStorage.setItem(PLATINUM_KEY, 'true');
+        } catch {}
+        const reqCount = REQUIRED_ACHIEVEMENTS.length;
         const delayMs = tier === 'grand' ? 4600 : 1400;
         setTimeout(() => {
-          if (unlocked.size < ACHIEVEMENTS.length) return;
+          if (!allRequiredUnlocked()) return;
           const platMeta = {
             name: 'Platinum Completionist',
-            desc: `All ${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length} achievements unlocked!`,
+            desc: `All ${reqCount}/${reqCount} core achievements unlocked!`,
           };
           soundUnlock('platinum');
           const platToast = el('div', 'ach-inline-toast rounded border px-2.5 py-1.5 text-[10px] sm:text-[11px] flex flex-wrap items-center justify-between gap-2');
@@ -837,11 +856,11 @@ const quickCommands = [
           platLeft.appendChild(setAccentStyle(el('span', 'font-semibold', platMeta.name), 'soft'));
           platLeft.appendChild(setAccentStyle(el('span', '', ` — ${platMeta.desc}`), 'muted'));
           platToast.appendChild(platLeft);
-          const platCount = el('span', 'shrink-0 font-semibold', `${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length}`);
+          const platCount = el('span', 'shrink-0 font-semibold', `${reqCount}/${reqCount}`);
           platCount.style.color = '#facc15';
           platToast.appendChild(platCount);
           appendBlock(platToast);
-          triggerAchievementFx(platMeta, ACHIEVEMENTS.length, ACHIEVEMENTS.length, 'platinum');
+          triggerAchievementFx(platMeta, reqCount, reqCount, 'platinum');
         }, delayMs);
       }
 
@@ -881,6 +900,36 @@ const quickCommands = [
       window.addEventListener('scroll', checkBottom, { passive: true });
     };
     initDeepReader();
+
+    const initSiteAchievements = () => {
+      if (!window.__zjlSiteAchBound) {
+        window.__zjlSiteAchBound = true;
+        document.addEventListener('click', (event) => {
+          const anchor = event.target && event.target.closest ? event.target.closest('a[href]') : null;
+          if (!anchor) return;
+          const href = (anchor.getAttribute('href') || '').toLowerCase();
+          if (href.includes('/resume.pdf')) {
+            unlockAchievement('hiring_manager');
+          } else if (href.includes('saffronrust.blog')) {
+            unlockAchievement('curious_reader');
+          } else if (href.includes('github.com/saffronrust') || href.includes('linkedin.com/in/saffronrust')) {
+            unlockAchievement('networker');
+          }
+        });
+      }
+
+      const check404 = () => {
+        if (document.getElementById('btn-404-open-terminal')) {
+          unlockAchievement('lost_in_memory');
+        }
+      };
+      check404();
+      if (!window.__zjl404AchBound) {
+        window.__zjl404AchBound = true;
+        document.addEventListener('astro:page-load', check404);
+      }
+    };
+    initSiteAchievements();
 
     const makeLink = (label, href, external = false) => {
       const a = el('a', 'underline underline-offset-2 transition-opacity hover:opacity-80', label);
@@ -1711,10 +1760,12 @@ const quickCommands = [
       const arg = parts[0] || '';
       if (arg === 'reset') {
         unlocked.clear();
+        platinumAwarded = false;
         saveAchievements();
         themesTried = new Set([currentTheme]);
         try {
           localStorage.removeItem(THEMES_TRIED_KEY);
+          localStorage.removeItem(PLATINUM_KEY);
         } catch {}
         printLine('Achievements and theme progress reset.', 'soft');
         return;
@@ -1732,7 +1783,8 @@ const quickCommands = [
         const row = el('div', 'flex flex-wrap items-baseline gap-x-2 pl-1');
         row.appendChild(setAccentStyle(el('span', 'font-semibold', isDone ? '[x]' : '[ ]'), isDone ? 'accent' : 'muted'));
         row.appendChild(setAccentStyle(el('span', 'font-semibold', isDone ? a.name : '???'), isDone ? 'soft' : 'muted'));
-        row.appendChild(setAccentStyle(el('span', '', isDone ? `— ${a.desc}` : '— locked'), 'muted'));
+        const suffix = a.optional ? ' (bonus)' : '';
+        row.appendChild(setAccentStyle(el('span', '', isDone ? `— ${a.desc}${suffix}` : `— locked${suffix}`), 'muted'));
         wrap.appendChild(row);
       }
 
