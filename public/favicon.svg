@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#050506" />
+  <rect x="11" y="11" width="42" height="42" rx="8" stroke="#ef4444" stroke-width="2" />
+  <line x1="22" y1="5" x2="22" y2="11" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="32" y1="5" x2="32" y2="11" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="42" y1="5" x2="42" y2="11" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="22" y1="53" x2="22" y2="59" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="32" y1="53" x2="32" y2="59" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="42" y1="53" x2="42" y2="59" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="5" y1="22" x2="11" y2="22" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="5" y1="32" x2="11" y2="32" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="5" y1="42" x2="11" y2="42" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="53" y1="22" x2="59" y2="22" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="53" y1="32" x2="59" y2="32" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <line x1="53" y1="42" x2="59" y2="42" stroke="#ef4444" stroke-width="2" stroke-linecap="round" />
+  <text x="32" y="39" text-anchor="middle" fill="#ef4444" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="0.5">ZJ</text>
+</svg>

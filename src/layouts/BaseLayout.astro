@@ -1,0 +1,211 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import TerminalWidget from '../components/TerminalWidget.astro';
+import { SITE } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title = SITE.title, description = SITE.description } = Astro.props;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
+const ogImageUrl = new URL('/og-image.png', Astro.site);
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: SITE.name,
+  alternateName: SITE.githubHandle,
+  jobTitle: SITE.role,
+  worksFor: {
+    '@type': 'Organization',
+    name: 'AMD',
+    location: 'Singapore',
+  },
+  alumniOf: [
+    {
+      '@type': 'CollegeOrUniversity',
+      name: 'Nanyang Technological University',
+    },
+    {
+      '@type': 'CollegeOrUniversity',
+      name: 'The University of Edinburgh',
+    },
+  ],
+  url: Astro.site?.href ?? canonicalUrl.href,
+  sameAs: [SITE.githubUrl, SITE.linkedinUrl, SITE.blogUrl],
+  description: SITE.description,
+};
+---
+
+<!doctype html>
+<html lang="en" class="dark scroll-smooth antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050506" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalUrl.href} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={ogImageUrl.href} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl.href} />
+    <title>{title}</title>
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        const CHROME_PALETTES = {
+          red: { bg: '#050506', accent: '#ef4444' },
+          crt: { bg: '#040d06', accent: '#33ff66' },
+          ado: { bg: '#141325', accent: '#91c1e7' },
+          zzz: { bg: '#050505', accent: '#f68b2f' },
+          prx: { bg: '#0a0410', accent: '#e879f9' },
+        };
+        const syncBrowserChrome = (themeName) => {
+          const palette = CHROME_PALETTES[themeName] || CHROME_PALETTES.red;
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', palette.bg);
+          const favicon = document.querySelector('link[rel="icon"]');
+          if (favicon && themeName && themeName !== 'red') {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="14" fill="${palette.bg}"/><rect x="11" y="11" width="42" height="42" rx="8" stroke="${palette.accent}" stroke-width="2"/><line x1="22" y1="5" x2="22" y2="11" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="32" y1="5" x2="32" y2="11" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="42" y1="5" x2="42" y2="11" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="53" x2="22" y2="59" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="32" y1="53" x2="32" y2="59" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="42" y1="53" x2="42" y2="59" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="22" x2="11" y2="22" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="32" x2="11" y2="32" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="5" y1="42" x2="11" y2="42" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="53" y1="22" x2="59" y2="22" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="53" y1="32" x2="59" y2="32" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><line x1="53" y1="42" x2="59" y2="42" stroke="${palette.accent}" stroke-width="2" stroke-linecap="round"/><text x="32" y="39" text-anchor="middle" fill="${palette.accent}" font-family="ui-monospace,monospace" font-size="20" font-weight="700">ZJ</text></svg>`;
+            favicon.setAttribute('href', `data:image/svg+xml,${encodeURIComponent(svg)}`);
+          } else if (favicon) {
+            favicon.setAttribute('href', '/favicon.svg');
+          }
+        };
+        window.__zjlSyncBrowserChrome = syncBrowserChrome;
+        const applySavedTheme = (doc) => {
+          try {
+            const saved = localStorage.getItem('zjl-site-theme');
+            if (saved && ['crt', 'ado', 'zzz', 'prx'].includes(saved)) {
+              doc.documentElement.setAttribute('data-site-theme', saved);
+              if (doc === document) syncBrowserChrome(saved);
+            } else {
+              doc.documentElement.removeAttribute('data-site-theme');
+              if (doc === document) syncBrowserChrome('red');
+            }
+          } catch {}
+        };
+        applySavedTheme(document);
+        if (!window.__zjlThemeBound) {
+          window.__zjlThemeBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            if (event.newDocument) applySavedTheme(event.newDocument);
+          });
+          document.addEventListener('astro:after-swap', () => {
+            applySavedTheme(document);
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body class="relative min-h-screen leading-relaxed text-zinc-400 antialiased">
+    <div
+      id="scroll-progress-bar"
+      transition:persist="scroll-progress-bar"
+      aria-hidden="true"
+    ></div>
+
+    <div
+      id="pointer-spotlight"
+      transition:persist="pointer-spotlight"
+      aria-hidden="true"
+      class="pointer-events-none fixed inset-0 z-30 transition duration-300"
+    ></div>
+
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-md focus:border focus:border-red-500/60 focus:bg-[#0d0d11] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:text-red-300"
+    >
+      Skip to content
+    </a>
+
+    <div class="mx-auto min-h-screen max-w-screen-xl px-6 py-12 pb-24 md:px-12 md:py-20 md:pb-24 lg:px-24 lg:py-0 lg:pb-0">
+      <slot />
+    </div>
+
+    <div id="terminal-widget-root" transition:persist="terminal-widget">
+      <TerminalWidget />
+    </div>
+
+    <script is:inline>
+      (() => {
+        if (window.__zjlSpotlightBound) return;
+        window.__zjlSpotlightBound = true;
+
+        const finePointer = window.matchMedia('(pointer: fine)').matches;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!finePointer || reducedMotion) return;
+
+        let rafId = 0;
+        let nextX = 0;
+        let nextY = 0;
+
+        window.addEventListener(
+          'pointermove',
+          (event) => {
+            nextX = event.clientX;
+            nextY = event.clientY;
+            if (rafId) return;
+            rafId = window.requestAnimationFrame(() => {
+              document.documentElement.style.setProperty('--spotlight-x', `${nextX}px`);
+              document.documentElement.style.setProperty('--spotlight-y', `${nextY}px`);
+              rafId = 0;
+            });
+          },
+          { passive: true }
+        );
+      })();
+
+      (() => {
+        const initScrollReveal = () => {
+          const items = document.querySelectorAll('.reveal-on-scroll');
+          if (!items.length) return;
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduced || !('IntersectionObserver' in window)) {
+            items.forEach((el) => el.classList.add('is-revealed'));
+            return;
+          }
+          if (window.__zjlRevealObserver) {
+            window.__zjlRevealObserver.disconnect();
+          }
+          const observer = new IntersectionObserver(
+            (entries, obs) => {
+              for (const entry of entries) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-revealed');
+                  obs.unobserve(entry.target);
+                }
+              }
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
+          );
+          items.forEach((el) => {
+            if (!el.classList.contains('is-revealed')) {
+              observer.observe(el);
+            }
+          });
+          window.__zjlRevealObserver = observer;
+        };
+
+        if (!window.__zjlRevealBound) {
+          window.__zjlRevealBound = true;
+          document.addEventListener('astro:page-load', initScrollReveal);
+        }
+        initScrollReveal();
+      })();
+    </script>
+  </body>
+</html>

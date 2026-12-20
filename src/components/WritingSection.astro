@@ -1,0 +1,104 @@
+---
+import { SITE } from '../data/site';
+import { getBlogPosts } from '../data/blog';
+
+const posts = await getBlogPosts(4);
+---
+
+<section
+  id="writing"
+  aria-label="Recent blog posts"
+  class="mb-16 scroll-mt-16 md:mb-24 lg:mb-28 lg:scroll-mt-24"
+>
+  <div class="sticky top-0 z-20 -mx-6 mb-4 bg-[#050506]/85 px-6 py-4 backdrop-blur-md md:-mx-12 md:px-12 lg:sr-only">
+    <h2 class="text-sm font-bold uppercase tracking-widest text-zinc-100">
+      Writing
+    </h2>
+  </div>
+
+  <ul class="group/list">
+    {posts.map((post) => (
+      <li class="reveal-on-scroll mb-8 last:mb-0">
+        <div class="group relative grid gap-2 pb-1 transition-all sm:grid-cols-8 sm:gap-8 md:gap-4 lg:hover:!opacity-100 lg:group-hover/list:opacity-50">
+          <div
+            aria-hidden="true"
+            class="card-glow absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-zinc-900/65 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(248,113,113,0.14)] lg:group-hover:drop-shadow-lg"
+          ></div>
+
+          <p
+            class="z-10 mt-1 text-xs font-semibold uppercase tracking-wide text-zinc-500 sm:col-span-2"
+            aria-label={post.dateLabel}
+          >
+            {post.date}
+          </p>
+
+          <div class="z-10 sm:col-span-6">
+            <h3 class="font-medium leading-snug text-zinc-200">
+              <a
+                href={post.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group/link inline-flex items-baseline text-base font-medium leading-tight text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
+              >
+                <span class="absolute -inset-x-4 -inset-y-2.5 hidden rounded md:-inset-x-6 md:-inset-y-4 lg:block"></span>
+                <span>
+                  {post.title}
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
+                    class="ml-1 inline-block h-4 w-4 shrink-0 translate-y-px transition-transform group-hover/link:-translate-y-1 group-hover/link:translate-x-1 group-focus-visible/link:-translate-y-1 group-focus-visible/link:translate-x-1 motion-reduce:transition-none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </span>
+              </a>
+            </h3>
+            <p class="mt-1 font-mono text-xs text-zinc-500">
+              {post.dateLabel}
+              {post.readingTime && (
+                <>
+                  <span aria-hidden="true" class="mx-1.5 text-zinc-700">&middot;</span>
+                  <span>{post.readingTime}</span>
+                </>
+              )}
+              <span aria-hidden="true" class="mx-1.5 text-zinc-700">&middot;</span>
+              <span>saffronrust.blog</span>
+            </p>
+          </div>
+        </div>
+      </li>
+    ))}
+  </ul>
+
+  <div class="mt-12">
+    <a
+      href={SITE.blogUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="group inline-flex items-baseline font-semibold leading-tight text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
+    >
+      <span class="border-b border-transparent pb-px transition group-hover:border-red-400 motion-reduce:transition-none">
+        Read More on saffronrust.blog
+      </span>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        class="ml-1 inline-block h-4 w-4 shrink-0 translate-y-px transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 group-focus-visible:-translate-y-1 group-focus-visible:translate-x-1 motion-reduce:transition-none"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </a>
+  </div>
+</section>

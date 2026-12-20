@@ -1,0 +1,233 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackLink from '../../components/BackLink.astro';
+import { SITE } from '../../data/site';
+
+export async function getStaticPaths() {
+  const projects = (await getCollection('projects')).sort(
+    (a, b) => a.data.order - b.data.order
+  );
+
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prevProject: index > 0 ? projects[index - 1] : null,
+      nextProject: index < projects.length - 1 ? projects[index + 1] : null,
+    },
+  }));
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+const { Content, headings } = await render(project);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = tocHeadings.length >= 2;
+---
+
+<BaseLayout
+  title={`${project.data.title} — ${SITE.name}`}
+  description={project.data.summary}
+>
+  <div class={showToc ? 'lg:py-24 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12' : 'lg:py-24'}>
+  <main id="main-content" class="max-w-3xl">
+    <div class="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+      <BackLink href="/projects" label="All Projects" />
+      <a
+        href="/"
+        class="mb-2 text-xs font-semibold uppercase tracking-widest text-zinc-500 transition-colors hover:text-red-400"
+      >
+        Home
+      </a>
+    </div>
+
+    <article>
+      <header class="border-b border-white/10 pb-8">
+        <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+          <span class="rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-red-300">
+            {project.data.category}
+          </span>
+          <span class="font-mono text-zinc-500">{project.data.year}</span>
+        </div>
+
+        <h1 transition:name={`project-title-${project.id}`} class="mt-4 text-3xl font-bold tracking-tight text-zinc-100 sm:text-4xl lg:text-5xl">
+          {project.data.title}
+        </h1>
+
+        <p class="mt-4 text-base leading-relaxed text-zinc-300 sm:text-lg">
+          {project.data.summary}
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3">
+          <a
+            href={project.data.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group inline-flex items-center gap-1.5 rounded-full border border-red-500/45 bg-red-500/10 px-4 py-2 text-xs font-medium text-red-300 transition-colors hover:border-red-400/80 hover:bg-red-500/20 hover:text-red-200 sm:text-sm"
+          >
+            <span>GitHub Repository</span>
+            <span aria-hidden="true" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">&#8599;</span>
+          </a>
+
+          {project.data.liveUrl && (
+            <a
+              href={project.data.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[#0d0d11] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
+            >
+              <span>Live Deployment</span>
+              <span aria-hidden="true" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">&#8599;</span>
+            </a>
+          )}
+
+          {project.data.blogUrl && (
+            <a
+              href={project.data.blogUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[#0d0d11] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
+            >
+              <span>{project.data.blogLabel ?? 'Read Blog Post'}</span>
+              <span aria-hidden="true" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">&rarr;</span>
+            </a>
+          )}
+        </div>
+
+        <ul class="mt-6 flex flex-wrap gap-1.5" aria-label="Project tags">
+          {project.data.tags.map((tag) => (
+            <li class="flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-medium leading-5 text-red-300">
+              {tag}
+            </li>
+          ))}
+        </ul>
+      </header>
+
+      {project.data.highlights.length > 0 && (
+        <section
+          aria-labelledby="highlights-heading"
+          class="mt-8 rounded-lg border border-white/10 bg-zinc-900/50 p-5 shadow-[inset_0_1px_0_0_rgba(248,113,113,0.08)] sm:p-6"
+        >
+          <h2
+            id="highlights-heading"
+            class="text-xs font-bold uppercase tracking-widest text-red-400"
+          >
+            Key Highlights
+          </h2>
+          <ul class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {project.data.highlights.map((item) => (
+              <li class="flex items-start gap-2.5 text-sm leading-relaxed text-zinc-300">
+                <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-red-500" aria-hidden="true"></span>
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {showToc && (
+        <details class="mt-8 rounded-lg border border-zinc-800 bg-[#0a0a0e]/80 p-4 xl:hidden">
+          <summary class="cursor-pointer font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
+            On this page ({tocHeadings.length})
+          </summary>
+          <ul class="mt-3 space-y-1.5 text-sm">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'pl-4' : ''}>
+                <a
+                  href={`#${h.slug}`}
+                  class="text-zinc-400 transition-colors hover:text-red-400"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div class="prose-engineering mt-8">
+        <Content />
+      </div>
+
+      {project.data.blogUrl && (
+        <aside class="mt-10 rounded-lg border border-red-500/25 bg-red-500/5 p-5 sm:p-6">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-widest text-red-400">
+            Related Writing &middot; saffronrust.blog
+          </p>
+          <a
+            href={project.data.blogUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group mt-2 inline-flex flex-wrap items-baseline gap-2 text-base font-semibold text-zinc-100 transition-colors hover:text-red-400"
+          >
+            <span>{project.data.blogLabel ?? 'Read the companion post'}{project.data.blogTitle ? `: “${project.data.blogTitle}”` : ''}</span>
+            <span aria-hidden="true" class="inline-block transition-transform group-hover:translate-x-1">&rarr;</span>
+          </a>
+        </aside>
+      )}
+
+      {(prevProject || nextProject) && (
+        <nav
+          aria-label="Project pagination"
+          class="mt-14 grid grid-cols-1 gap-4 border-t border-white/10 pt-8 sm:grid-cols-2"
+        >
+          <div>
+            {prevProject && (
+              <a
+                href={`/projects/${prevProject.id}`}
+                class="group block rounded-lg border border-white/10 bg-zinc-900/35 p-4 transition-all hover:border-red-500/35 hover:bg-zinc-900/70"
+              >
+                <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  &larr; Previous
+                </span>
+                <span class="mt-1 block text-sm font-semibold text-zinc-200 transition-colors group-hover:text-red-400">
+                  {prevProject.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+          <div>
+            {nextProject && (
+              <a
+                href={`/projects/${nextProject.id}`}
+                class="group block rounded-lg border border-white/10 bg-zinc-900/35 p-4 text-left transition-all hover:border-red-500/35 hover:bg-zinc-900/70 sm:text-right"
+              >
+                <span class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                  Next &rarr;
+                </span>
+                <span class="mt-1 block text-sm font-semibold text-zinc-200 transition-colors group-hover:text-red-400">
+                  {nextProject.data.title}
+                </span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+    </article>
+  </main>
+
+  {showToc && (
+    <aside aria-label="Table of contents" class="hidden xl:block">
+      <div class="sticky top-20">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-widest text-red-400">
+          On this page
+        </p>
+        <nav class="mt-3 border-l border-zinc-800 pl-3.5">
+          <ul class="space-y-2 text-xs leading-snug">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'pl-3' : ''}>
+                <a
+                  href={`#${h.slug}`}
+                  class="block text-zinc-400 transition-colors hover:text-red-400"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </aside>
+  )}
+  </div>
+</BaseLayout>

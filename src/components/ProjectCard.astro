@@ -1,0 +1,106 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  index?: number;
+}
+
+const { project, index } = Astro.props;
+const detailHref = `/projects/${project.id}`;
+const indexLabel = typeof index === 'number' ? String(index + 1).padStart(2, '0') : '00';
+---
+
+<li class="reveal-on-scroll mb-12 last:mb-0">
+  <div class="group relative grid gap-4 pb-1 transition-all sm:grid-cols-8 sm:gap-8 md:gap-4 lg:hover:!opacity-100 lg:group-hover/list:opacity-50">
+    <div
+      aria-hidden="true"
+      class="card-glow absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-zinc-900/65 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(248,113,113,0.14)] lg:group-hover:drop-shadow-lg"
+    ></div>
+
+    <div class="z-10 sm:order-1 sm:col-span-2">
+      <div class="flex flex-col justify-between rounded border border-white/10 bg-[#0a0a0d] px-3 py-2.5 transition group-hover:border-red-500/45">
+        <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+          <span class="text-red-400">{indexLabel}</span>
+          <span class="text-zinc-500">{project.data.year}</span>
+        </div>
+        <p class="mt-2 font-mono text-[11px] leading-snug text-zinc-300">
+          {project.data.category}
+        </p>
+      </div>
+    </div>
+
+    <div class="z-10 sm:order-2 sm:col-span-6">
+      <h3 class="font-medium leading-snug text-zinc-200">
+        <a
+          href={detailHref}
+          class="group/link inline-flex items-baseline text-base font-medium leading-tight text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
+        >
+          <span class="absolute -inset-x-4 -inset-y-2.5 hidden rounded md:-inset-x-6 md:-inset-y-4 lg:block"></span>
+          <span transition:name={`project-title-${project.id}`}>
+            {project.data.title}
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              class="ml-1 inline-block h-4 w-4 shrink-0 translate-y-px transition-transform group-hover/link:-translate-y-1 group-hover/link:translate-x-1 group-focus-visible/link:-translate-y-1 group-focus-visible/link:translate-x-1 motion-reduce:transition-none"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </span>
+        </a>
+      </h3>
+
+      <p class="mt-2 text-sm leading-normal text-zinc-400">
+        {project.data.summary}
+      </p>
+
+      <div class="relative z-10 mt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-300">
+        <a
+          href={project.data.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="group/ext inline-flex items-center gap-1 transition-colors hover:text-red-400 focus-visible:text-red-400"
+        >
+          <span>GitHub</span>
+          <span aria-hidden="true" class="text-[11px] text-zinc-500 transition-transform group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none">&#8599;</span>
+        </a>
+        {project.data.liveUrl && (
+          <a
+            href={project.data.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group/ext inline-flex items-center gap-1 transition-colors hover:text-red-400 focus-visible:text-red-400"
+          >
+            <span>Live App</span>
+            <span aria-hidden="true" class="text-[11px] text-zinc-500 transition-transform group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none">&#8599;</span>
+          </a>
+        )}
+        {project.data.blogUrl && (
+          <a
+            href={project.data.blogUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group/ext inline-flex items-center gap-1 transition-colors hover:text-red-400 focus-visible:text-red-400"
+          >
+            <span>{project.data.blogLabel ?? 'Read Post'}</span>
+            <span aria-hidden="true" class="text-[11px] text-zinc-500 transition-transform group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none">&#8599;</span>
+          </a>
+        )}
+      </div>
+
+      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies used">
+        {project.data.tags.slice(0, 5).map((tag) => (
+          <li class="flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-medium leading-5 text-red-300">
+            {tag}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</li>

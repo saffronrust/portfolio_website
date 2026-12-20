@@ -1,0 +1,44 @@
+---
+title: "2x2 INT4 Systolic Array ASIC"
+summary: "Custom weight-stationary 2x2 unsigned INT4 systolic array ASIC taped out on Tiny Tapeout GF 26f (GlobalFoundries 180 nm) with 16-bit Logic BIST, triple ring oscillators (INV/NAND2/NOR2), and a PyQt6 bring-up + 8x8 MNIST digit classifier host suite."
+category: "Silicon & FPGA"
+year: "2026"
+order: 1
+featured: true
+repoUrl: "https://github.com/saffronrust/2x2_systolic_array"
+blogUrl: "https://saffronrust.blog/blog/making-my-own-chip/"
+blogTitle: "Making My Own Chip"
+blogLabel: "Read the story behind taping this out"
+cliFile: "systolic_array.md"
+tags:
+  - "Tiny Tapeout GF 26f"
+  - "GF180nm"
+  - "Verilog"
+  - "Logic BIST"
+  - "MicroPython"
+  - "PyQt6"
+highlights:
+  - "Weight-stationary 2x2 unsigned INT4 MAC array taped out on GlobalFoundries 180 nm"
+  - "16-bit Logic BIST engine with deterministic MISR signature 0xB827"
+  - "Triple on-chip ring oscillators built from INV, NAND2, and NOR2 gates"
+  - "End-to-end validation across RP2040/RP2350 firmware and PyQt6 MNIST host suite"
+---
+
+## Overview
+
+This project is an end-to-end custom silicon and hardware bring-up stack centered around a **weight-stationary 2x2 unsigned INT4 systolic array ASIC**, taped out on **Tiny Tapeout GF 26f** using the **GlobalFoundries 180 nm** process.
+
+Beyond the core matrix-multiply functions, the design incorporates on-chip design-for-test (DFT) and process characterization circuitry, paired with microcontroller bring-up firmware and a desktop host application capable of running an 8x8 MNIST digit classifier on the hardware.
+
+## Architecture & On-Chip Features
+
+- **Weight-Stationary 2x2 Systolic Array**: Four unsigned INT4 processing elements arranged in a 2x2 grid, keeping weights stationary inside each PE while streaming activations and partial sums across the array.
+- **16-bit Logic BIST (`MISR 0xB827`)**: Integrated built-in self-test hardware driving deterministic test vectors through the array and compacting outputs into a 16-bit multiple-input signature register (`0xB827`) for rapid pass/fail silicon verification.
+- **Triple Ring Oscillators (`INV` / `NAND2` / `NOR2`)**: Three selectable ring oscillator structures implemented with distinct standard-cell topologies to characterize gate delay and process/voltage/temperature (PVT) variation post-silicon.
+
+## Hardware Validation & Host Software
+
+To validate the RTL before tapeout and prepare for die bring-up, the repository includes the complete supporting stack:
+
+1. **RP2040 / RP2350 MicroPython Firmware**: Lightweight firmware running on Tiny Tapeout demo boards to clock, configure, stream INT4 weights/activations, query the BIST signature, and read oscillator counts.
+2. **PyQt6 Bring-Up & 8x8 MNIST Host Suite**: Desktop control interface for register/test inspection, automated verification sweeps, and live tiled execution of an 8x8 MNIST digit classifier against the systolic array.

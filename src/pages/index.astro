@@ -1,0 +1,319 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import WritingSection from '../components/WritingSection.astro';
+import { SITE } from '../data/site';
+
+const projects = (await getCollection('projects'))
+  .filter((project) => project.data.featured)
+  .sort((a, b) => a.data.order - b.data.order);
+
+const sectionLinks = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'writing', label: 'Writing' },
+];
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+  <div class="lg:flex lg:justify-between lg:gap-4">
+    <header class="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[48%] lg:flex-col lg:justify-between lg:py-24">
+      <div>
+        <h1 class="hero-stagger text-4xl font-bold tracking-tight text-zinc-100 sm:text-5xl" style="--stagger-i: 0;">
+          <a href="/" class="transition-colors hover:text-red-400">
+            {SITE.name}
+          </a>
+        </h1>
+        <h2 class="hero-stagger mt-3 text-lg font-medium tracking-tight text-zinc-200 sm:text-xl" style="--stagger-i: 1;">
+          {SITE.role}
+        </h2>
+        <p class="hero-stagger mt-4 max-w-xs leading-normal text-zinc-400" style="--stagger-i: 2;">
+          {SITE.tagline}
+        </p>
+
+        <nav class="hero-stagger nav hidden lg:block" style="--stagger-i: 3;" aria-label="In-page jump links">
+          <ul class="mt-16 w-max">
+            {sectionLinks.map((section, idx) => (
+              <li>
+                <a
+                  class="nav-link group flex items-center py-3 focus-visible:outline-none"
+                  href={`#${section.id}`}
+                  data-section={section.id}
+                  data-active={idx === 0 ? 'true' : 'false'}
+                >
+                  <span
+                    aria-hidden="true"
+                    class="nav-indicator mr-4 h-px w-8 bg-zinc-700 transition-all group-hover:w-16 group-hover:bg-zinc-200 group-focus-visible:w-16 group-focus-visible:bg-red-400 motion-reduce:transition-none"
+                  ></span>
+                  <span class="nav-text text-xs font-bold uppercase tracking-widest text-zinc-500 transition-colors group-hover:text-zinc-200 group-focus-visible:text-zinc-200">
+                    {section.label}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div class="hero-stagger mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold uppercase tracking-widest lg:mt-10" style="--stagger-i: 4;">
+          <a
+            href="/projects"
+            class="group inline-flex items-center text-zinc-300 transition-colors hover:text-red-400 focus-visible:text-red-400"
+          >
+            <span>Project Archive</span>
+            <span
+              aria-hidden="true"
+              class="ml-1 inline-block transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+            >
+              &rarr;
+            </span>
+          </a>
+          <a
+            href="/contact"
+            class="group inline-flex items-center text-zinc-300 transition-colors hover:text-red-400 focus-visible:text-red-400"
+          >
+            <span>Contact</span>
+            <span
+              aria-hidden="true"
+              class="ml-1 inline-block transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+            >
+              &rarr;
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <ul class="hero-stagger ml-1 mt-8 flex items-center gap-5" style="--stagger-i: 5;" aria-label="Social and contact links">
+        <li class="shrink-0">
+          <a
+            class="block text-zinc-400 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            href={SITE.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub (opens in a new tab)"
+            title="GitHub"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              class="h-6 w-6"
+              aria-hidden="true"
+            >
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
+          </a>
+        </li>
+        <li class="shrink-0">
+          <a
+            class="block text-zinc-400 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            href={SITE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn (opens in a new tab)"
+            title="LinkedIn"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              class="h-6 w-6"
+              aria-hidden="true"
+            >
+              <path d="M20.5 2h-17A1.5 1.5 0 002 3.5v17A1.5 1.5 0 003.5 22h17a1.5 1.5 0 001.5-1.5v-17A1.5 1.5 0 0020.5 2zM8 19H5v-9h3zM6.5 8.25A1.75 1.75 0 118.3 6.5a1.78 1.78 0 01-1.8 1.75zM19 19h-3v-4.74c0-1.42-.6-1.93-1.38-1.93A1.74 1.74 0 0013 14.19a.66.66 0 000 .14V19h-3v-9h2.9v1.3a3.11 3.11 0 012.7-1.4c1.55 0 3.36.86 3.36 3.66z" />
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </header>
+
+    <main id="main-content" class="pt-12 lg:w-[52%] lg:py-24">
+      <nav
+        aria-label="Mobile quick section links"
+        class="mb-8 flex items-center gap-2 overflow-x-auto pb-1 lg:hidden"
+      >
+        {sectionLinks.map((section) => (
+          <a
+            href={`#${section.id}`}
+            class="shrink-0 rounded-full border border-zinc-800 bg-[#0d0d11]/90 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-300 transition-colors hover:border-red-500/50 hover:text-red-300 focus-visible:border-red-500/70 focus-visible:text-red-300"
+          >
+            {section.label}
+          </a>
+        ))}
+      </nav>
+
+      <section
+        id="about"
+        aria-label="About me"
+        class="mb-16 scroll-mt-16 md:mb-24 lg:mb-32 lg:scroll-mt-24"
+      >
+        <div class="sticky top-0 z-20 -mx-6 mb-4 bg-[#050506]/85 px-6 py-4 backdrop-blur-md md:-mx-12 md:px-12 lg:sr-only">
+          <h2 class="text-sm font-bold uppercase tracking-widest text-zinc-100">
+            About
+          </h2>
+        </div>
+
+        <div class="space-y-4 text-base leading-relaxed text-zinc-400">
+          <p>
+            I&rsquo;m a <span class="font-medium text-zinc-100">Product Development Engineer at AMD (Singapore)</span> focused on semiconductor yield engineering.
+          </p>
+          <p>
+            I graduated from <span class="font-medium text-zinc-100">Nanyang Technological University</span> (2022&ndash;2026) studying <span class="font-medium text-zinc-100">Mathematical and Computer Sciences</span>. My Final Year Project,{' '}
+            <a
+              href="/projects/daybreak"
+              class="font-medium text-zinc-100 underline decoration-red-500/45 underline-offset-4 transition-colors hover:text-red-400 hover:decoration-red-400"
+            >
+              Daybreak
+            </a>
+            , explores defensive data preprocessing to mitigate image data poisoning while preserving image quality.
+          </p>
+          <p>
+            Outside day-to-day work, I explore technical projects across hardware and software, whatever interests me. I also enjoy watching PRX, listening to Ado, and playing gacha games like ZZZ. I occasionally write from time to time on my blog.
+          </p>
+        </div>
+      </section>
+
+      <ExperienceSection />
+
+      <section
+        id="projects"
+        aria-label="Selected projects"
+        class="mb-16 scroll-mt-16 md:mb-24 lg:mb-28 lg:scroll-mt-24"
+      >
+        <div class="sticky top-0 z-20 -mx-6 mb-4 bg-[#050506]/85 px-6 py-4 backdrop-blur-md md:-mx-12 md:px-12 lg:sr-only">
+          <h2 class="text-sm font-bold uppercase tracking-widest text-zinc-100">
+            Projects
+          </h2>
+        </div>
+
+        <ul class="group/list">
+          {projects.map((project, index) => (
+            <ProjectCard project={project} index={index} />
+          ))}
+        </ul>
+
+        <div class="mt-12">
+          <a
+            href="/projects"
+            class="group inline-flex items-center font-semibold leading-tight text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
+          >
+            <span class="border-b border-transparent pb-px transition group-hover:border-red-400 motion-reduce:transition-none">
+              View Full Project Archive
+            </span>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              class="ml-1 inline-block h-4 w-4 shrink-0 -translate-y-px transition-transform group-hover:translate-x-2 motion-reduce:transition-none"
+              aria-hidden="true"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </a>
+        </div>
+      </section>
+
+      <WritingSection />
+
+      <footer class="max-w-md pb-8 text-sm text-zinc-500 lg:pb-0">
+        <p>
+          Built statically with{' '}
+          <a
+            href="https://astro.build/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+          >
+            Astro
+          </a>{' '}
+          and{' '}
+          <a
+            href="https://tailwindcss.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+          >
+            Tailwind CSS
+          </a>
+          , deployed on{' '}
+          <a
+            href="https://pages.cloudflare.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+          >
+            Cloudflare Pages
+          </a>
+          . Layout inspired by{' '}
+                    <a
+            href="https://brittanychiang.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+          >
+            Brittany Chiang's personal website.
+          </a>
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const initScrollSpy = () => {
+        if (window.__zjlScrollSpyObserver) {
+          window.__zjlScrollSpyObserver.disconnect();
+          window.__zjlScrollSpyObserver = null;
+        }
+
+        const links = Array.from(document.querySelectorAll('.nav-link[data-section]'));
+        if (!links.length) return;
+
+        const setActive = (id) => {
+          for (const link of links) {
+            link.setAttribute('data-active', link.dataset.section === id ? 'true' : 'false');
+          }
+        };
+
+        const sections = links
+          .map((link) => document.getElementById(link.dataset.section || ''))
+          .filter(Boolean);
+
+        if (!sections.length || !('IntersectionObserver' in window)) return;
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((entry) => entry.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length > 0 && visible[0].target.id) {
+              setActive(visible[0].target.id);
+            }
+          },
+          { rootMargin: '-20% 0px -65% 0px', threshold: 0 }
+        );
+
+        for (const section of sections) observer.observe(section);
+        window.__zjlScrollSpyObserver = observer;
+
+        for (const link of links) {
+          link.addEventListener('click', () => {
+            if (link.dataset.section) setActive(link.dataset.section);
+          });
+        }
+      };
+
+      initScrollSpy();
+      if (!window.__zjlScrollSpyBound) {
+        window.__zjlScrollSpyBound = true;
+        document.addEventListener('astro:page-load', initScrollSpy);
+      }
+    })();
+  </script>
+</BaseLayout>
