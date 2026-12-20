@@ -318,6 +318,7 @@ const quickCommands = [
       { id: 'wafer_tweaker', name: 'Bin Flipper', desc: 'Toggle a die bin on the wafer map' },
       { id: 'golden_wafer', name: 'Golden Wafer', desc: 'Achieve 100.0% yield on the silicon wafer map' },
       { id: 'brick_layer', name: 'Brick Layer', desc: 'Achieve 0.0% yield on the wafer map — congrats, you invented a coaster' },
+      { id: 'chip_master', name: 'Chip Master', desc: 'Complete Yield Engineer, Bin Flipper, Golden Wafer, and Brick Layer' },
       { id: 'w_gaming', name: 'W Gaming', desc: 'Discover the Paper Rex easter egg' },
       { id: 'ado_fan', name: 'Gyaru Certified', desc: 'Discover the Ado easter egg' },
       { id: 'zzz_main', name: 'Proxy', desc: 'Discover the ZZZ easter egg' },
@@ -516,13 +517,22 @@ const quickCommands = [
     const soundTick = () => playTone(520 + Math.random() * 90, 0.025, 'triangle', 0.014);
     const soundPostBeep = () => playTone(880, 0.11, 'square', 0.025);
     const soundError = () => playTone(190, 0.14, 'sawtooth', 0.022);
-    const soundUnlock = (tier = 'normal') => {
+    const GRAND_ACHIEVEMENTS = new Set([
+      'chip_master',
+      'true_fan',
+      'rainbow_chaser',
+      'kernel_panic',
+    ]);
+
+    const soundUnlock = (tier = 'milestone') => {
       if (tier === 'platinum') {
-        playTone(523.25, 0.1, 'triangle', 0.03, 0);
-        playTone(659.25, 0.1, 'triangle', 0.03, 0.08);
-        playTone(783.99, 0.11, 'triangle', 0.03, 0.16);
-        playTone(1046.5, 0.16, 'triangle', 0.032, 0.25);
-        playTone(1318.5, 0.3, 'triangle', 0.03, 0.36);
+        playTone(523.25, 0.11, 'triangle', 0.032, 0);
+        playTone(659.25, 0.11, 'triangle', 0.032, 0.08);
+        playTone(783.99, 0.12, 'triangle', 0.032, 0.16);
+        playTone(1046.5, 0.14, 'triangle', 0.034, 0.24);
+        playTone(1174.66, 0.14, 'triangle', 0.032, 0.34);
+        playTone(1318.5, 0.16, 'triangle', 0.034, 0.44);
+        playTone(1567.98, 0.42, 'triangle', 0.034, 0.54);
         return;
       }
       if (tier === 'grand') {
@@ -532,14 +542,9 @@ const quickCommands = [
         playTone(1046.5, 0.24, 'triangle', 0.03, 0.25);
         return;
       }
-      if (tier === 'milestone') {
-        playTone(587.33, 0.09, 'triangle', 0.028, 0);
-        playTone(783.99, 0.1, 'triangle', 0.028, 0.08);
-        playTone(1174.66, 0.18, 'triangle', 0.028, 0.16);
-        return;
-      }
-      playTone(660, 0.09, 'triangle', 0.028, 0);
-      playTone(990, 0.14, 'triangle', 0.028, 0.085);
+      playTone(587.33, 0.09, 'triangle', 0.028, 0);
+      playTone(783.99, 0.1, 'triangle', 0.028, 0.08);
+      playTone(1174.66, 0.18, 'triangle', 0.028, 0.16);
     };
     const soundPanic = () => {
       playTone(440, 0.12, 'sawtooth', 0.028, 0);
@@ -578,11 +583,10 @@ const quickCommands = [
       scrollToBottom();
     };
 
-    const getAchievementTier = (count, total) => {
+    const getAchievementTier = (id, count, total) => {
       if (count >= total) return 'platinum';
-      if (count >= 9) return 'grand';
-      if (count >= 5) return 'milestone';
-      return 'normal';
+      if (GRAND_ACHIEVEMENTS.has(id)) return 'grand';
+      return 'milestone';
     };
 
     const spawnSparks = (originX, originY, count, palette, spreadMin, spreadMax, baseDelay = 0) => {
@@ -658,42 +662,64 @@ const quickCommands = [
         // Full-screen radial vignette flash
         if (!reducedMotion) {
           const flash = el('div', 'ach-screen-flash');
+          flash.setAttribute('data-tier', tier);
           flash.style.setProperty('--ach-glow', glow);
           document.body.appendChild(flash);
-          setTimeout(() => flash.remove(), 980);
+          setTimeout(() => flash.remove(), tier === 'platinum' ? 1700 : 980);
         }
 
-        // Grand top-center banner
-        const banner = el('div', 'ach-grand-banner px-5 py-3.5 text-center font-mono max-w-[92vw] sm:min-w-[24rem]');
+        // Grand / Platinum top-center banner
+        const banner = el(
+          'div',
+          tier === 'platinum'
+            ? 'ach-grand-banner px-6 py-4 text-center font-mono max-w-[94vw] sm:min-w-[28rem]'
+            : 'ach-grand-banner px-5 py-3.5 text-center font-mono max-w-[92vw] sm:min-w-[24rem]'
+        );
+        banner.setAttribute('data-tier', tier);
         banner.style.setProperty('--ach-border', border);
         banner.style.setProperty('--ach-glow', glow);
+        banner.style.setProperty('--ach-accent', accent);
         const kicker = el(
           'p',
-          'text-[10px] font-bold uppercase tracking-[0.2em]',
-          tier === 'platinum' ? '★ 100% COMPLETION // ALL UNLOCKED ★' : `✦ MILESTONE UNLOCKED · ${count}/${total} ✦`
+          tier === 'platinum'
+            ? 'text-[11px] font-bold uppercase tracking-[0.22em]'
+            : 'text-[10px] font-bold uppercase tracking-[0.2em]',
+          tier === 'platinum'
+            ? `★ PLATINUM UNLOCKED // ${count}/${total} COMPLETE ★`
+            : `✦ GRAND ACHIEVEMENT · ${count}/${total} ✦`
         );
-        kicker.style.color = accent;
-        const nameRow = el('p', 'mt-1 flex items-center justify-center gap-2 text-sm sm:text-base font-bold');
+        kicker.style.color = tier === 'platinum' ? '#facc15' : accent;
+        const nameRow = el(
+          'p',
+          tier === 'platinum'
+            ? 'mt-1.5 flex items-center justify-center gap-2.5 text-base sm:text-xl font-extrabold'
+            : 'mt-1 flex items-center justify-center gap-2 text-sm sm:text-base font-bold'
+        );
         const icon = el('span', 'ach-badge-icon inline-block', tier === 'platinum' ? '🏆' : '✦');
         const nameText = el('span', '', meta.name);
-        nameText.style.color = soft;
+        nameText.style.color = tier === 'platinum' ? '#fafafa' : soft;
         nameRow.appendChild(icon);
         nameRow.appendChild(nameText);
-        const descRow = el('p', 'mt-0.5 text-[11px] text-zinc-300', meta.desc);
+        const descRow = el('p', tier === 'platinum' ? 'mt-1 text-xs text-zinc-200' : 'mt-0.5 text-[11px] text-zinc-300', meta.desc);
         banner.appendChild(kicker);
         banner.appendChild(nameRow);
         banner.appendChild(descRow);
         document.body.appendChild(banner);
-        setTimeout(() => banner.remove(), 4350);
+        setTimeout(() => banner.remove(), tier === 'platinum' ? 5600 : 4350);
 
         const cx = window.innerWidth / 2;
-        const cy = 62;
-        spawnRing(cx, cy, accent, 40);
+        const cy = 68;
+        spawnRing(cx, cy, tier === 'platinum' ? '#facc15' : accent, 40);
         spawnRing(cx, cy, soft, 180);
-        spawnSparks(cx, cy, tier === 'platinum' ? 32 : 22, palette, 70, tier === 'platinum' ? 230 : 175, 40);
+        spawnSparks(cx, cy, tier === 'platinum' ? 42 : 24, palette, 75, tier === 'platinum' ? 280 : 185, 40);
         if (tier === 'platinum') {
-          spawnSparks(Math.max(80, cx - 180), cy + 20, 14, palette, 50, 150, 260);
-          spawnSparks(Math.min(window.innerWidth - 80, cx + 180), cy + 20, 14, palette, 50, 150, 320);
+          spawnRing(cx, cy, '#38bdf8', 320);
+          spawnSparks(Math.max(70, cx - 220), cy + 28, 22, palette, 60, 190, 220);
+          spawnSparks(Math.min(window.innerWidth - 70, cx + 220), cy + 28, 22, palette, 60, 190, 280);
+          spawnSparks(Math.max(90, cx - 120), cy + 120, 18, palette, 50, 175, 520);
+          spawnSparks(Math.min(window.innerWidth - 90, cx + 120), cy + 120, 18, palette, 50, 175, 600);
+          spawnRing(Math.max(80, cx - 200), cy + 32, '#e879f9', 480);
+          spawnRing(Math.min(window.innerWidth - 80, cx + 200), cy + 32, '#facc15', 560);
         }
         return;
       }
@@ -754,7 +780,7 @@ const quickCommands = [
       if (!meta) return;
       unlocked.add(id);
       saveAchievements();
-      const tier = getAchievementTier(unlocked.size, ACHIEVEMENTS.length);
+      const tier = getAchievementTier(id, unlocked.size, ACHIEVEMENTS.length);
       soundUnlock(tier);
 
       const toast = el('div', 'ach-inline-toast rounded border px-2.5 py-1.5 text-[10px] sm:text-[11px] flex flex-wrap items-center justify-between gap-2');
@@ -762,7 +788,7 @@ const quickCommands = [
       toast.style.borderColor = 'var(--term-accent-border)';
       toast.style.backgroundColor = 'var(--term-accent-bg)';
       const left = el('span', '');
-      const tag = tier === 'platinum' ? '[100% ALL ACHIEVEMENTS] ' : tier === 'grand' ? '[GRAND UNLOCK] ' : tier === 'milestone' ? '[MILESTONE] ' : '[ACHIEVEMENT] ';
+      const tag = tier === 'platinum' ? '[PLATINUM · ALL UNLOCKED] ' : tier === 'grand' ? '[GRAND UNLOCK] ' : '[ACHIEVEMENT] ';
       left.appendChild(setAccentStyle(el('span', 'font-bold tracking-wider', tag), 'accent'));
       left.appendChild(setAccentStyle(el('span', 'font-semibold', meta.name), 'soft'));
       left.appendChild(setAccentStyle(el('span', '', ` — ${meta.desc}`), 'muted'));
@@ -780,6 +806,17 @@ const quickCommands = [
         !unlocked.has('true_fan')
       ) {
         setTimeout(() => unlockAchievement('true_fan'), 650);
+      }
+
+      if (
+        (id === 'yield_eng' || id === 'wafer_tweaker' || id === 'golden_wafer' || id === 'brick_layer') &&
+        unlocked.has('yield_eng') &&
+        unlocked.has('wafer_tweaker') &&
+        unlocked.has('golden_wafer') &&
+        unlocked.has('brick_layer') &&
+        !unlocked.has('chip_master')
+      ) {
+        setTimeout(() => unlockAchievement('chip_master'), 650);
       }
     };
 
@@ -1611,13 +1648,12 @@ const quickCommands = [
         return;
       }
       if (arg === 'test') {
-        const tier = ['normal', 'milestone', 'grand', 'platinum'].includes(parts[1]) ? parts[1] : 'normal';
-        const sampleCount = tier === 'platinum' ? ACHIEVEMENTS.length : tier === 'grand' ? 9 : tier === 'milestone' ? 5 : 1;
+        const tier = ['milestone', 'grand', 'platinum'].includes(parts[1]) ? parts[1] : 'milestone';
+        const sampleCount = tier === 'platinum' ? ACHIEVEMENTS.length : tier === 'grand' ? 12 : 1;
         const sampleMeta = {
-          normal: { name: 'Preview: Normal Unlock', desc: 'Standard spark burst & slide-in badge' },
-          milestone: { name: 'Preview: Milestone Unlock', desc: 'Expanding ring + 14-spark burst (5–8 unlocked)' },
-          grand: { name: 'Preview: Grand Unlock', desc: 'Centered banner, vignette flash & spark shower (9–10 unlocked)' },
-          platinum: { name: 'Completionist', desc: `Every hidden CLI badge unlocked (${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length})` },
+          milestone: { name: 'Preview: Milestone Unlock', desc: 'Default achievement animation (expanding ring + 14 sparks)' },
+          grand: { name: 'Preview: Grand Unlock', desc: 'Chip Master, True Fan, Rainbow Chaser & Oops' },
+          platinum: { name: 'Platinum Completionist', desc: `Every hidden CLI badge unlocked (${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length})` },
         }[tier];
         soundUnlock(tier);
         triggerAchievementFx(sampleMeta, sampleCount, ACHIEVEMENTS.length, tier);
@@ -1641,7 +1677,7 @@ const quickCommands = [
         wrap.appendChild(row);
       }
 
-      wrap.appendChild(setAccentStyle(el('p', 'pt-1 text-[10px]', 'Saved locally. Use "achievements reset" or "achievements test [normal|milestone|grand|platinum]".'), 'muted'));
+      wrap.appendChild(setAccentStyle(el('p', 'pt-1 text-[10px]', 'Saved locally. Use "achievements reset" or "achievements test [milestone|grand|platinum]".'), 'muted'));
       appendBlock(wrap);
     };
 
