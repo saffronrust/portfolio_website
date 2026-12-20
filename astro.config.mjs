@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
-  site: 'https://zhengjieleow.pages.dev',
+  site: 'https://saffronrust.pages.dev',
   output: 'static',
   integrations: [mdx(), sitemap()],
   vite: {
