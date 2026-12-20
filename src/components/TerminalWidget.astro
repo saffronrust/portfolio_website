@@ -583,8 +583,7 @@ const quickCommands = [
       scrollToBottom();
     };
 
-    const getAchievementTier = (id, count, total) => {
-      if (count >= total) return 'platinum';
+    const getAchievementTier = (id) => {
       if (GRAND_ACHIEVEMENTS.has(id)) return 'grand';
       return 'milestone';
     };
@@ -780,7 +779,7 @@ const quickCommands = [
       if (!meta) return;
       unlocked.add(id);
       saveAchievements();
-      const tier = getAchievementTier(id, unlocked.size, ACHIEVEMENTS.length);
+      const tier = getAchievementTier(id);
       soundUnlock(tier);
 
       const toast = el('div', 'ach-inline-toast rounded border px-2.5 py-1.5 text-[10px] sm:text-[11px] flex flex-wrap items-center justify-between gap-2');
@@ -788,7 +787,7 @@ const quickCommands = [
       toast.style.borderColor = 'var(--term-accent-border)';
       toast.style.backgroundColor = 'var(--term-accent-bg)';
       const left = el('span', '');
-      const tag = tier === 'platinum' ? '[PLATINUM · ALL UNLOCKED] ' : tier === 'grand' ? '[GRAND UNLOCK] ' : '[ACHIEVEMENT] ';
+      const tag = tier === 'grand' ? '[GRAND UNLOCK] ' : '[ACHIEVEMENT] ';
       left.appendChild(setAccentStyle(el('span', 'font-bold tracking-wider', tag), 'accent'));
       left.appendChild(setAccentStyle(el('span', 'font-semibold', meta.name), 'soft'));
       left.appendChild(setAccentStyle(el('span', '', ` — ${meta.desc}`), 'muted'));
@@ -797,6 +796,34 @@ const quickCommands = [
       appendBlock(toast);
 
       triggerAchievementFx(meta, unlocked.size, ACHIEVEMENTS.length, tier);
+
+      if (unlocked.size === ACHIEVEMENTS.length) {
+        const delayMs = tier === 'grand' ? 4600 : 1400;
+        setTimeout(() => {
+          if (unlocked.size < ACHIEVEMENTS.length) return;
+          const platMeta = {
+            name: 'Platinum Completionist',
+            desc: `All ${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length} achievements unlocked!`,
+          };
+          soundUnlock('platinum');
+          const platToast = el('div', 'ach-inline-toast rounded border px-2.5 py-1.5 text-[10px] sm:text-[11px] flex flex-wrap items-center justify-between gap-2');
+          platToast.setAttribute('data-tier', 'platinum');
+          platToast.style.borderColor = 'rgba(250, 204, 21, 0.6)';
+          platToast.style.backgroundColor = 'rgba(250, 204, 21, 0.1)';
+          const platLeft = el('span', '');
+          const platTag = el('span', 'font-bold tracking-wider', '[PLATINUM · ALL UNLOCKED] ');
+          platTag.style.color = '#facc15';
+          platLeft.appendChild(platTag);
+          platLeft.appendChild(setAccentStyle(el('span', 'font-semibold', platMeta.name), 'soft'));
+          platLeft.appendChild(setAccentStyle(el('span', '', ` — ${platMeta.desc}`), 'muted'));
+          platToast.appendChild(platLeft);
+          const platCount = el('span', 'shrink-0 font-semibold', `${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length}`);
+          platCount.style.color = '#facc15';
+          platToast.appendChild(platCount);
+          appendBlock(platToast);
+          triggerAchievementFx(platMeta, ACHIEVEMENTS.length, ACHIEVEMENTS.length, 'platinum');
+        }, delayMs);
+      }
 
       if (
         (id === 'w_gaming' || id === 'ado_fan' || id === 'zzz_main') &&
