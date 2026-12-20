@@ -3,7 +3,6 @@ export interface ContactLink {
   handle: string;
   href: string;
   description: string;
-  isPlaceholder: boolean;
   external: boolean;
 }
 
@@ -190,7 +189,6 @@ export const SITE = {
       handle: 'github.com/saffronrust',
       href: 'https://github.com/saffronrust',
       description: 'My GitHub profile, where I share my personal projects.',
-      isPlaceholder: false,
       external: true,
     },
     {
@@ -198,7 +196,6 @@ export const SITE = {
       handle: 'linkedin.com/in/saffronrust',
       href: 'https://www.linkedin.com/in/saffronrust/',
       description: 'My LinkedIn profile, where I showcase my professional experience.',
-      isPlaceholder: false,
       external: true,
     },
   ] satisfies ContactLink[],

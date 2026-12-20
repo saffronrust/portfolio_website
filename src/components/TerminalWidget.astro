@@ -209,7 +209,6 @@ const quickCommands = [
 
   <div
     id="terminal-widget-slot"
-    data-terminal-slot="active"
     class="flex min-h-0 flex-1 flex-col font-mono text-xs leading-relaxed"
     style="background-color: var(--term-bg); color: var(--term-text);"
   >
@@ -723,7 +722,7 @@ const quickCommands = [
         return;
       }
 
-      // Floating top-right toast for normal / milestone tiers
+      // Floating top-right toast for milestone tier
       const stack = document.getElementById('ach-toast-stack') || (() => {
         const s = el('div', 'fixed top-4 right-4 z-[68] flex flex-col items-end gap-2 pointer-events-none max-w-[min(22rem,calc(100vw-2rem))]');
         s.id = 'ach-toast-stack';
@@ -737,7 +736,7 @@ const quickCommands = [
       toast.style.setProperty('--ach-glow', glow);
 
       const topRow = el('div', 'flex items-center justify-between gap-3');
-      const label = el('span', 'text-[10px] font-bold uppercase tracking-wider', tier === 'milestone' ? '✦ Achievement Unlocked' : 'Achievement Unlocked');
+      const label = el('span', 'text-[10px] font-bold uppercase tracking-wider', '✦ Achievement Unlocked');
       label.style.color = accent;
       const counter = el('span', 'text-[10px] font-semibold', `${count}/${total}`);
       counter.style.color = soft;
@@ -745,7 +744,7 @@ const quickCommands = [
       topRow.appendChild(counter);
 
       const mainRow = el('div', 'mt-1 flex items-center gap-2');
-      const badge = el('span', 'ach-badge-icon shrink-0 text-sm', tier === 'milestone' ? '◆' : '●');
+      const badge = el('span', 'ach-badge-icon shrink-0 text-sm', '◆');
       badge.style.color = accent;
       const textWrap = el('div', 'min-w-0');
       const nameEl = el('p', 'text-xs font-semibold truncate', meta.name);
@@ -763,12 +762,8 @@ const quickCommands = [
       const rect = toast.getBoundingClientRect();
       const ox = rect.left + 28;
       const oy = rect.top + rect.height / 2;
-      if (tier === 'milestone') {
-        spawnRing(ox, oy, accent, 80);
-        spawnSparks(ox, oy, 14, palette, 38, 105, 80);
-      } else {
-        spawnSparks(ox, oy, 7, palette, 26, 68, 80);
-      }
+      spawnRing(ox, oy, accent, 80);
+      spawnSparks(ox, oy, 14, palette, 38, 105, 80);
 
       setTimeout(() => toast.remove(), 3700);
     };
