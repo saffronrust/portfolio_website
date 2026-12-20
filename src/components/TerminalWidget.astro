@@ -87,7 +87,7 @@ const quickCommands = [
   data-maximized="false"
   aria-hidden="true"
   inert
-  class="fixed inset-x-3 bottom-16 z-50 flex max-h-[calc(100vh-5.5rem)] flex-col overflow-hidden rounded-lg border backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-20 sm:w-[39rem] sm:max-w-[calc(100vw-3rem)]"
+  class="fixed inset-x-3 bottom-16 z-50 flex max-h-[min(78dvh,calc(100dvh-5.5rem))] flex-col overflow-hidden rounded-lg border backdrop-blur-md sm:inset-x-auto sm:right-6 sm:bottom-20 sm:w-[39rem] sm:max-w-[calc(100vw-3rem)] sm:max-h-[calc(100dvh-6rem)]"
 >
   <button
     id="terminal-resize-handle"
@@ -217,7 +217,7 @@ const quickCommands = [
       role="log"
       aria-live="polite"
       aria-relevant="additions"
-      class="min-h-[210px] flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden p-3 sm:min-h-[280px] sm:max-h-[360px] sm:p-4"
+      class="min-h-0 flex-1 space-y-2.5 overflow-y-auto overflow-x-hidden overscroll-contain p-3 sm:min-h-[280px] sm:max-h-[360px] sm:p-4"
     ></div>
 
     <form
@@ -2484,5 +2484,31 @@ const quickCommands = [
         }
       }
     });
+
+    // Keep terminal titlebar reachable above virtual keyboard on mobile viewports
+    const syncMobileViewport = () => {
+      if (!window.visualViewport || window.innerWidth >= 640) {
+        if (panel.dataset.mobileClamped === 'true') {
+          panel.style.maxHeight = '';
+          panel.style.bottom = '';
+          delete panel.dataset.mobileClamped;
+        }
+        return;
+      }
+      if (panel.getAttribute('data-maximized') === 'true') return;
+      const vv = window.visualViewport;
+      const keyboardOffset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      const bottomPx = keyboardOffset > 40 ? keyboardOffset + 8 : 64;
+      const maxH = Math.max(180, Math.floor(vv.height - (keyboardOffset > 40 ? 20 : 84)));
+      panel.style.bottom = `${bottomPx}px`;
+      panel.style.maxHeight = `${maxH}px`;
+      panel.dataset.mobileClamped = 'true';
+    };
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncMobileViewport);
+      window.visualViewport.addEventListener('scroll', syncMobileViewport);
+    }
+    window.addEventListener('resize', syncMobileViewport);
   })();
 </script>
