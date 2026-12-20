@@ -261,7 +261,7 @@ const quickCommands = [
     class="inline-flex items-center gap-1 rounded border border-zinc-800 bg-[var(--site-bg)] px-1.5 py-0.5 text-[10px] font-normal text-zinc-400 transition-colors group-hover:border-red-500/30"
     title="Unlocked terminal achievements"
   >
-    🏆 0/21
+    🏆 0/20
   </span>
   <kbd class="hidden rounded border border-zinc-800 bg-[var(--site-bg)] px-1.5 py-0.5 text-[10px] font-normal text-zinc-500 transition-colors group-hover:border-red-500/30 group-hover:text-zinc-400 sm:inline">
     Ctrl+K
@@ -490,12 +490,13 @@ const quickCommands = [
       platinumAwarded = localStorage.getItem(PLATINUM_KEY) === 'true';
     } catch {}
 
-    const allRequiredUnlocked = () => REQUIRED_ACHIEVEMENTS.every((a) => unlocked.has(a.id));
+    const coreUnlockedCount = () => REQUIRED_ACHIEVEMENTS.filter((a) => unlocked.has(a.id)).length;
+    const allRequiredUnlocked = () => coreUnlockedCount() === REQUIRED_ACHIEVEMENTS.length;
 
     const achBadge = document.getElementById('terminal-ach-badge');
     const updateAchBadge = () => {
       if (!achBadge) return;
-      achBadge.textContent = `🏆 ${unlocked.size}/${ACHIEVEMENTS.length}`;
+      achBadge.textContent = `🏆 ${coreUnlockedCount()}/${REQUIRED_ACHIEVEMENTS.length}`;
       if (allRequiredUnlocked()) {
         achBadge.style.color = '#facc15';
         achBadge.style.borderColor = 'rgba(250, 204, 21, 0.55)';
@@ -826,10 +827,13 @@ const quickCommands = [
       left.appendChild(setAccentStyle(el('span', 'font-semibold', meta.name), 'soft'));
       left.appendChild(setAccentStyle(el('span', '', ` — ${meta.desc}`), 'muted'));
       toast.appendChild(left);
-      toast.appendChild(setAccentStyle(el('span', 'shrink-0 font-semibold', `${unlocked.size}/${ACHIEVEMENTS.length}`), 'accent'));
+      const coreDone = coreUnlockedCount();
+      const reqTotal = REQUIRED_ACHIEVEMENTS.length;
+      const badgeCountText = meta.optional ? 'BONUS' : `${coreDone}/${reqTotal}`;
+      toast.appendChild(setAccentStyle(el('span', 'shrink-0 font-semibold', badgeCountText), 'accent'));
       appendBlock(toast);
 
-      triggerAchievementFx(meta, unlocked.size, ACHIEVEMENTS.length, tier);
+      triggerAchievementFx(meta, coreDone, reqTotal, tier);
 
       if (!platinumAwarded && allRequiredUnlocked()) {
         platinumAwarded = true;
@@ -1772,16 +1776,17 @@ const quickCommands = [
       }
 
       const wrap = el('div', 'space-y-1.5 text-[11px] sm:text-xs');
-      const total = ACHIEVEMENTS.length;
-      const done = unlocked.size;
+      const total = REQUIRED_ACHIEVEMENTS.length;
+      const done = coreUnlockedCount();
       const filled = Math.round((done / total) * 12);
       const bar = `${'█'.repeat(filled)}${'░'.repeat(12 - filled)}`;
       wrap.appendChild(setAccentStyle(el('p', 'font-semibold', `=== achievements (${done}/${total}) [${bar}] ===`), 'accent'));
 
       for (const a of ACHIEVEMENTS) {
         const isDone = unlocked.has(a.id);
+        if (a.optional && !isDone) continue;
         const row = el('div', 'flex flex-wrap items-baseline gap-x-2 pl-1');
-        row.appendChild(setAccentStyle(el('span', 'font-semibold', isDone ? '[x]' : '[ ]'), isDone ? 'accent' : 'muted'));
+        row.appendChild(setAccentStyle(el('span', 'font-semibold', a.optional ? '[★]' : isDone ? '[x]' : '[ ]'), isDone ? 'accent' : 'muted'));
         row.appendChild(setAccentStyle(el('span', 'font-semibold', isDone ? a.name : '???'), isDone ? 'soft' : 'muted'));
         const suffix = a.optional ? ' (bonus)' : '';
         row.appendChild(setAccentStyle(el('span', '', isDone ? `— ${a.desc}${suffix}` : `— locked${suffix}`), 'muted'));
