@@ -1074,11 +1074,38 @@ const quickCommands = [
       appendBlock(wrap);
     };
 
+    const renderAmdLogoSvg = () => {
+      const rows = AMD_ASCII.split('\n');
+      const cols = Math.max(...rows.map((r) => r.length));
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${cols} ${rows.length * 2}`);
+      svg.setAttribute('width', '108');
+      svg.setAttribute('height', '108');
+      svg.setAttribute('shape-rendering', 'crispEdges');
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('aria-label', 'AMD logo');
+      svg.setAttribute('class', 'shrink-0 block select-none');
+      svg.style.color = 'var(--term-accent)';
+      rows.forEach((row, r) => {
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (ch !== '█' && ch !== '▀' && ch !== '▄') continue;
+          const rect = document.createElementNS(NS, 'rect');
+          rect.setAttribute('x', String(c));
+          rect.setAttribute('y', String(ch === '▄' ? r * 2 + 1 : r * 2));
+          rect.setAttribute('width', '1');
+          rect.setAttribute('height', ch === '█' ? '2' : '1');
+          rect.setAttribute('fill', 'currentColor');
+          svg.appendChild(rect);
+        }
+      });
+      return svg;
+    };
+
     const cmdNeofetch = () => {
       const container = el('div', 'flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-5');
-      const ascii = el('pre', 'shrink-0 font-mono text-[11px] leading-[1.15] select-none overflow-x-auto');
-      ascii.textContent = AMD_ASCII;
-      setAccentStyle(ascii, 'accent');
+      const ascii = renderAmdLogoSvg();
 
       const info = el('div', 'min-w-0 flex-1 space-y-1 text-[11px] sm:text-xs');
       const title = el('p', 'font-semibold');
