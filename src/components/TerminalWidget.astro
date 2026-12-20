@@ -282,24 +282,38 @@ const quickCommands = [
     if (panel.dataset.bootstrap === 'true') return;
     panel.dataset.bootstrap = 'true';
 
-    // Immediate zero-flash theme + badge hydration from localStorage
+    // Immediate zero-flash theme + badge + discoverability pulse hydration
     const REQUIRED_TOTAL = 20;
+    const SEEN_KEY = 'zjl_terminal_seen';
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const markTerminalSeen = () => {
+      try {
+        localStorage.setItem(SEEN_KEY, 'true');
+      } catch {}
+      toggle.classList.remove('term-discover-pulse');
+    };
+
     try {
       const savedTheme = localStorage.getItem('zjl-site-theme');
       if (savedTheme && ['red', 'crt', 'ado', 'zzz', 'prx'].includes(savedTheme)) {
         panel.setAttribute('data-term-theme', savedTheme);
       }
       const savedAch = JSON.parse(localStorage.getItem('zjl-terminal-achievements') || '[]');
+      const achCount = Array.isArray(savedAch) ? savedAch.length : 0;
       if (achBadge && Array.isArray(savedAch)) {
         const coreCount = savedAch.filter((id) => id !== 'lost_in_memory').length;
         achBadge.textContent = `🏆 ${Math.min(coreCount, REQUIRED_TOTAL)}/${REQUIRED_TOTAL}`;
         if (coreCount >= REQUIRED_TOTAL) {
           achBadge.style.color = '#facc15';
           achBadge.style.borderColor = 'rgba(250, 204, 21, 0.55)';
-        } else if (savedAch.length > 0) {
+        } else if (achCount > 0) {
           achBadge.style.color = 'var(--site-accent-soft, #fca5a5)';
           achBadge.style.borderColor = 'var(--site-accent-border, rgba(239, 68, 68, 0.35))';
         }
+      }
+      const hasSeen = localStorage.getItem(SEEN_KEY) === 'true';
+      if (!hasSeen && achCount === 0 && !reducedMotion) {
+        toggle.classList.add('term-discover-pulse');
       }
     } catch {}
 
@@ -363,6 +377,7 @@ const quickCommands = [
 
     // First click on toggle lazy-loads engine and opens immediately
     const onFirstToggle = () => {
+      markTerminalSeen();
       toggle.removeEventListener('click', onFirstToggle);
       void loadEngine().then((handle) => handle?.setOpen(true, false));
     };
@@ -384,15 +399,27 @@ const quickCommands = [
       }
       if (!isCtrlK && !isCtrlTick && !isSlash) return;
       event.preventDefault();
+      markTerminalSeen();
       window.removeEventListener('keydown', onFirstShortcut);
       toggle.removeEventListener('click', onFirstToggle);
       void loadEngine().then((handle) => handle?.setOpen(true, false));
     };
     window.addEventListener('keydown', onFirstShortcut);
 
-    // Lightweight site-wide achievement watchers
+    // Also stop pulse whenever terminal is opened later (e.g. via shortcut or sidebar trigger)
+    toggle.addEventListener('click', markTerminalSeen);
     document.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
+      if (target?.closest?.('[data-open-terminal]')) {
+        markTerminalSeen();
+        if (!enginePromise) {
+          toggle.removeEventListener('click', onFirstToggle);
+          void loadEngine().then((handle) => handle?.setOpen(true, false));
+        } else {
+          void loadEngine().then((handle) => handle?.setOpen(true, false));
+        }
+        return;
+      }
       const anchor = target?.closest?.('a[href]');
       if (!anchor) return;
       const href = (anchor.getAttribute('href') || '').toLowerCase();

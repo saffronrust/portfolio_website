@@ -1156,6 +1156,32 @@ html[data-site-theme="prx"] {
   animation: term-toggle-pulse 720ms ease-out 2;
 }
 
+/* Subtle terminal discoverability: 5s pulse (first ~1.2s pulse, ~3.8s rest) */
+@keyframes term-discover-pulse {
+  0%,
+  24%,
+  100% {
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.75);
+    border-color: #27272a;
+  }
+  10% {
+    box-shadow:
+      0 8px 30px rgba(0, 0, 0, 0.75),
+      0 0 0 3px var(--site-accent-border, rgba(239, 68, 68, 0.35)),
+      0 0 18px var(--site-accent-bg, rgba(239, 68, 68, 0.16));
+    border-color: var(--site-accent, #ef4444);
+  }
+}
+
+#terminal-widget-toggle.term-discover-pulse {
+  animation: term-discover-pulse 5s ease-in-out infinite;
+}
+
+.term-underscore-blink {
+  color: var(--site-accent, #ef4444);
+  animation: term-cursor-blink 1.25s steps(1, end) infinite;
+}
+
 /* 6. Live blinking prompt cursor & faint CRT phosphor flicker */
 @keyframes term-cursor-blink {
   0%,
@@ -1205,6 +1231,8 @@ html[data-site-theme="prx"] {
   .hero-stagger,
   .term-status-dot,
   .term-cursor-bar,
+  .term-underscore-blink,
+  #terminal-widget-toggle.term-discover-pulse,
   #terminal-widget-toggle[data-ach-pulse="true"],
   #terminal-widget-panel[data-term-theme="crt"] #terminal-widget-slot {
     animation: none !important;
