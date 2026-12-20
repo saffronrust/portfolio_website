@@ -17,8 +17,14 @@
     --spotlight-x: 50%;
     --spotlight-y: 18%;
     --site-bg: #050506;
+    --site-surface: #0a0a0d;
+    --site-surface-alt: #0d0d11;
     --site-accent: #ef4444;
+    --site-accent-soft: #fca5a5;
+    --site-accent-bg: rgba(239, 68, 68, 0.14);
+    --site-accent-border: rgba(239, 68, 68, 0.35);
     --site-spotlight: rgba(239, 68, 68, 0.09);
+    --color-zinc-500: #a1a1aa;
   }
 
   html {
@@ -44,7 +50,12 @@
 /* Site-wide theme sync presets triggered via `theme <name> --global` */
 html[data-site-theme="crt"] {
   --site-bg: #040c06;
+  --site-surface: #07140a;
+  --site-surface-alt: #091c0d;
   --site-accent: #33ff66;
+  --site-accent-soft: #99ffb3;
+  --site-accent-bg: rgba(51, 255, 102, 0.12);
+  --site-accent-border: rgba(51, 255, 102, 0.42);
   --site-spotlight: rgba(51, 255, 102, 0.11);
   --color-red-100: #d1fae5;
   --color-red-200: #a7f3d0;
@@ -75,7 +86,12 @@ html[data-site-theme="crt"]::after {
 
 html[data-site-theme="ado"] {
   --site-bg: #141325;
+  --site-surface: #171d3e;
+  --site-surface-alt: #1f254a;
   --site-accent: #91c1e7;
+  --site-accent-soft: #caf6fe;
+  --site-accent-bg: rgba(145, 193, 231, 0.14);
+  --site-accent-border: rgba(145, 193, 231, 0.45);
   --site-spotlight: rgba(145, 193, 231, 0.13);
   --color-red-100: #f5eff0;
   --color-red-200: #caf6fe;
@@ -95,7 +111,12 @@ html[data-site-theme="ado"] {
 
 html[data-site-theme="zzz"] {
   --site-bg: #050505;
+  --site-surface: #0b0805;
+  --site-surface-alt: #120d08;
   --site-accent: #f68b2f;
+  --site-accent-soft: #ffffff;
+  --site-accent-bg: rgba(246, 139, 47, 0.15);
+  --site-accent-border: rgba(246, 139, 47, 0.5);
   --site-spotlight: rgba(246, 139, 47, 0.13);
   --color-red-100: #fff7ed;
   --color-red-200: #fed7aa;
@@ -107,7 +128,12 @@ html[data-site-theme="zzz"] {
 
 html[data-site-theme="prx"] {
   --site-bg: #09040f;
+  --site-surface: #120721;
+  --site-surface-alt: #190a2d;
   --site-accent: #e879f9;
+  --site-accent-soft: #f5d0fe;
+  --site-accent-bg: rgba(232, 121, 249, 0.14);
+  --site-accent-border: rgba(232, 121, 249, 0.42);
   --site-spotlight: rgba(232, 121, 249, 0.11);
   --color-red-100: #fae8ff;
   --color-red-200: #f5d0fe;
@@ -1196,11 +1222,6 @@ html[data-site-theme="prx"] {
 }
 
 /* --- Contrast & Keyboard Focus Audit (All 5 Themes) --- */
-/* Lift dim micro-labels slightly above WCAG AA threshold against dark surfaces */
-.text-zinc-500 {
-  color: #a1a1aa;
-}
-
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,

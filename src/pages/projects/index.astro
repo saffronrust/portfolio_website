@@ -38,7 +38,7 @@ const filterCategories = ['All', ...Array.from(categorySet)];
             type="button"
             data-filter-category={cat}
             data-active={idx === 0 ? 'true' : 'false'}
-            class="project-filter-chip rounded-full border border-zinc-800 bg-[#0d0d11] px-3 py-1 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-red-500/50 hover:text-zinc-100"
+            class="project-filter-chip rounded-full border border-zinc-800 bg-[var(--site-surface-alt)] px-3 py-1 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-red-500/50 hover:text-zinc-100"
           >
             {cat}
           </button>
@@ -51,7 +51,7 @@ const filterCategories = ['All', ...Array.from(categorySet)];
           id="project-search-input"
           type="search"
           placeholder="Search title, tag, or year…"
-          class="w-full rounded-md border border-zinc-800 bg-[#0a0a0e] px-3 py-1.5 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-red-500/60 focus:outline-none sm:w-56"
+          class="w-full rounded-md border border-zinc-800 bg-[var(--site-surface)] px-3 py-1.5 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-red-500/60 focus:outline-none sm:w-56"
         />
         <span id="project-filter-count" class="shrink-0 font-mono text-[11px] text-zinc-400">
           {projects.length}/{projects.length}
@@ -60,7 +60,7 @@ const filterCategories = ['All', ...Array.from(categorySet)];
     </div>
 
     <table class="mt-8 w-full border-collapse text-left">
-      <thead class="sticky top-0 z-10 border-b border-white/10 bg-[#050506]/90 px-6 py-5 backdrop-blur">
+      <thead class="sticky top-0 z-10 border-b border-white/10 bg-[var(--site-bg)]/90 px-6 py-5 backdrop-blur">
         <tr>
           <th class="py-4 pr-4 text-sm font-semibold text-zinc-200 sm:pr-8">Year</th>
           <th class="py-4 pr-4 text-sm font-semibold text-zinc-200 sm:pr-8">Project</th>
@@ -194,7 +194,7 @@ const filterCategories = ['All', ...Array.from(categorySet)];
     <p
       id="project-filter-empty"
       hidden
-      class="mt-6 rounded-lg border border-zinc-800 bg-[#0a0a0e] px-4 py-6 text-center font-mono text-xs text-zinc-400"
+      class="mt-6 rounded-lg border border-zinc-800 bg-[var(--site-surface)] px-4 py-6 text-center font-mono text-xs text-zinc-400"
     >
       No matching projects found. Clear your search or select “All”.
     </p>

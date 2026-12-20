@@ -12,6 +12,7 @@ interface Props {
 const { title = SITE.title, description = SITE.description } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const ogImageUrl = new URL('/og-image.png', Astro.site);
+const cfAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
 const personSchema = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -207,5 +208,12 @@ const personSchema = {
         initScrollReveal();
       })();
     </script>
+    {cfAnalyticsToken && (
+      <script
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: cfAnalyticsToken })}
+      ></script>
+    )}
   </body>
 </html>

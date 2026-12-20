@@ -251,12 +251,19 @@ const quickCommands = [
   aria-controls="terminal-widget-panel"
   aria-label="Toggle interactive terminal widget (Ctrl+K, /, or Ctrl+`)"
   title="Open Terminal (Ctrl+K, /, or Ctrl+`)"
-  class="group fixed right-4 bottom-4 z-50 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-[#0a0a0d]/95 px-3.5 py-2 font-mono text-xs font-medium text-zinc-200 shadow-[0_8px_30px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all hover:border-red-500/60 hover:bg-[#111115] hover:text-red-300 focus-visible:border-red-500/70 focus-visible:text-red-300 focus-visible:outline-none sm:right-6 sm:bottom-6"
+  class="group fixed right-4 bottom-4 z-50 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-[var(--site-surface)]/95 px-3.5 py-2 font-mono text-xs font-medium text-zinc-200 shadow-[0_8px_30px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all hover:border-red-500/60 hover:bg-[var(--site-surface-alt)] hover:text-red-300 focus-visible:border-red-500/70 focus-visible:text-red-300 focus-visible:outline-none sm:right-6 sm:bottom-6"
 >
   <span class="term-status-dot h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.85)]" aria-hidden="true"></span>
   <span aria-hidden="true" class="text-red-400">&gt;_</span>
   <span>Terminal</span>
-  <kbd class="hidden rounded border border-zinc-800 bg-[#050506] px-1.5 py-0.5 text-[10px] font-normal text-zinc-500 transition-colors group-hover:border-red-500/30 group-hover:text-zinc-400 sm:inline">
+  <span
+    id="terminal-ach-badge"
+    class="inline-flex items-center gap-1 rounded border border-zinc-800 bg-[var(--site-bg)] px-1.5 py-0.5 text-[10px] font-normal text-zinc-400 transition-colors group-hover:border-red-500/30"
+    title="Unlocked terminal achievements"
+  >
+    🏆 0/17
+  </span>
+  <kbd class="hidden rounded border border-zinc-800 bg-[var(--site-bg)] px-1.5 py-0.5 text-[10px] font-normal text-zinc-500 transition-colors group-hover:border-red-500/30 group-hover:text-zinc-400 sm:inline">
     Ctrl+K
   </kbd>
 </button>
@@ -472,10 +479,28 @@ const quickCommands = [
       }
     } catch {}
 
+    const achBadge = document.getElementById('terminal-ach-badge');
+    const updateAchBadge = () => {
+      if (!achBadge) return;
+      achBadge.textContent = `🏆 ${unlocked.size}/${ACHIEVEMENTS.length}`;
+      if (unlocked.size >= ACHIEVEMENTS.length) {
+        achBadge.style.color = '#facc15';
+        achBadge.style.borderColor = 'rgba(250, 204, 21, 0.55)';
+      } else if (unlocked.size > 0) {
+        achBadge.style.color = 'var(--site-accent-soft, #fca5a5)';
+        achBadge.style.borderColor = 'var(--site-accent-border, rgba(239, 68, 68, 0.35))';
+      } else {
+        achBadge.style.color = '';
+        achBadge.style.borderColor = '';
+      }
+    };
+    updateAchBadge();
+
     const saveAchievements = () => {
       try {
         localStorage.setItem(ACH_KEY, JSON.stringify(Array.from(unlocked)));
       } catch {}
+      updateAchBadge();
     };
 
     const getAudioCtx = () => {

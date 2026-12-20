@@ -1,0 +1,22 @@
+name: Daily Blog Rebuild
+
+on:
+  schedule:
+    # Runs daily at 00:00 UTC (08:00 SGT) to refresh saffronrust.blog RSS posts
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages Deploy Hook
+        env:
+          HOOK_URL: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK_URL" ]; then
+            echo "CLOUDFLARE_DEPLOY_HOOK_URL secret is not set. Skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK_URL"
+          echo "Triggered Cloudflare Pages rebuild."

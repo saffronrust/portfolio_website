@@ -74,7 +74,7 @@ const showToc = tocHeadings.length >= 2;
               href={project.data.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="group inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[#0d0d11] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
+              class="group inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[var(--site-surface-alt)] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
             >
               <span>Live Deployment</span>
               <span aria-hidden="true" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">&#8599;</span>
@@ -86,7 +86,7 @@ const showToc = tocHeadings.length >= 2;
               href={project.data.blogUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="group inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[#0d0d11] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
+              class="group inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-[var(--site-surface-alt)] px-4 py-2 text-xs font-medium text-zinc-200 transition-colors hover:border-red-500/50 hover:text-red-300 sm:text-sm"
             >
               <span>{project.data.blogLabel ?? 'Read Blog Post'}</span>
               <span aria-hidden="true" class="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">&rarr;</span>
@@ -126,7 +126,7 @@ const showToc = tocHeadings.length >= 2;
       )}
 
       {showToc && (
-        <details class="mt-8 rounded-lg border border-zinc-800 bg-[#0a0a0e]/80 p-4 xl:hidden">
+        <details class="mt-8 rounded-lg border border-zinc-800 bg-[var(--site-surface)]/80 p-4 xl:hidden">
           <summary class="cursor-pointer font-mono text-xs font-semibold uppercase tracking-widest text-red-400">
             On this page ({tocHeadings.length})
           </summary>
