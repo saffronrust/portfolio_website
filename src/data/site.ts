@@ -48,9 +48,9 @@ export const SITE = {
   location: 'Singapore',
   tagline:
     'I tinker with hardware and software systems, from silicon design to applied machine learning.',
-  title: 'Zheng Jie Leow — Product Development Engineer',
+  title: 'Zheng Jie Leow',
   description:
-    'Zheng Jie Leow’s personal portfolio website.',
+    'Personal portfolio website.',
   shortBio:
     'Currently working on product development engineering at AMD Singapore after graduating from NTU studying Mathematical and Computer Sciences.',
   githubUrl: 'https://github.com/saffronrust',
@@ -189,6 +189,7 @@ export const SITE = {
       label: 'GitHub',
       handle: 'github.com/saffronrust',
       href: 'https://github.com/saffronrust',
+      description: 'My GitHub profile, where I share my personal projects.',
       isPlaceholder: false,
       external: true,
     },
@@ -196,6 +197,7 @@ export const SITE = {
       label: 'LinkedIn',
       handle: 'linkedin.com/in/saffronrust',
       href: 'https://www.linkedin.com/in/saffronrust/',
+      description: 'My LinkedIn profile, where I showcase my professional experience.',
       isPlaceholder: false,
       external: true,
     },
