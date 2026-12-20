@@ -1671,7 +1671,11 @@ const quickCommands = [
       if (arg === 'reset') {
         unlocked.clear();
         saveAchievements();
-        printLine('Achievements reset.', 'soft');
+        themesTried = new Set([currentTheme]);
+        try {
+          localStorage.removeItem(THEMES_TRIED_KEY);
+        } catch {}
+        printLine('Achievements and theme progress reset.', 'soft');
         return;
       }
       if (arg === 'test') {
