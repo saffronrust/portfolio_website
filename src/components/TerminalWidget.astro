@@ -315,6 +315,7 @@ const quickCommands = [
       { id: 'explorer', name: 'Filesystem Explorer', desc: 'Use cd, pwd, or tree to navigate the virtual shell' },
       { id: 'yield_eng', name: 'Yield Engineer', desc: 'Inspect the silicon wafer map' },
       { id: 'wafer_tweaker', name: 'Bin Flipper', desc: 'Toggle a die bin on the wafer map' },
+      { id: 'golden_wafer', name: 'Golden Wafer', desc: 'Achieve 100.0% yield on the silicon wafer map' },
       { id: 'w_gaming', name: 'W Gaming', desc: 'Discover the Paper Rex easter egg' },
       { id: 'ado_fan', name: 'Gyaru Certified', desc: 'Discover the Ado easter egg' },
       { id: 'zzz_main', name: 'Proxy', desc: 'Discover the ZZZ easter egg' },
@@ -1464,6 +1465,9 @@ const quickCommands = [
         const pass = dies.filter((d) => d.bin === 1).length;
         const pct = ((pass / total) * 100).toFixed(1);
         yieldReadout.textContent = `Yield: ${pass}/${total} (${pct}%)`;
+        if (total > 0 && pass === total) {
+          unlockAchievement('golden_wafer');
+        }
       };
 
       for (let y = 0; y < SIZE; y++) {
@@ -1552,7 +1556,7 @@ const quickCommands = [
           normal: { name: 'Preview: Normal Unlock', desc: 'Standard spark burst & slide-in badge' },
           milestone: { name: 'Preview: Milestone Unlock', desc: 'Expanding ring + 14-spark burst (5–8 unlocked)' },
           grand: { name: 'Preview: Grand Unlock', desc: 'Centered banner, vignette flash & spark shower (9–10 unlocked)' },
-          platinum: { name: 'Completionist', desc: 'Every hidden CLI badge unlocked (11/11)' },
+          platinum: { name: 'Completionist', desc: `Every hidden CLI badge unlocked (${ACHIEVEMENTS.length}/${ACHIEVEMENTS.length})` },
         }[tier];
         soundUnlock(tier);
         triggerAchievementFx(sampleMeta, sampleCount, ACHIEVEMENTS.length, tier);
