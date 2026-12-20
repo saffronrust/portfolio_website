@@ -50,7 +50,7 @@ export const SITE = {
     'I tinker with hardware and software systems, from silicon design to applied machine learning.',
   title: 'Zheng Jie Leow — Product Development Engineer',
   description:
-    'Personal engineering portfolio of Zheng Jie Leow, Product Development Engineer at AMD (Singapore). Projects spanning custom ASIC design, adversarial ML defense, reinforcement learning, and web systems.',
+    'Zheng Jie Leow’s personal portfolio website.',
   shortBio:
     'Currently working on product development engineering at AMD Singapore after graduating from NTU studying Mathematical and Computer Sciences.',
   githubUrl: 'https://github.com/saffronrust',
