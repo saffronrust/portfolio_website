@@ -922,13 +922,8 @@ const quickCommands = [
       const lines = [
         {
           prefix: 'ZJL-BIOS v26.12 ',
-          text: '(C) 2026 Silicon Bring-Up & CLI Shell',
+          text: '(C) 2026 CLI Shell',
           role: 'text',
-        },
-        {
-          prefix: 'POST: ',
-          text: 'AMD PDE Node OK | GF180nm MISR 0xB827 PASS | RO LOCKED',
-          role: 'muted',
         },
         {
           prefix: 'VFS : ',
@@ -1077,8 +1072,7 @@ const quickCommands = [
         ['Name', `${profile.name} (${profile.handle})`],
         ['Role', profile.role],
         ['Location', profile.location],
-        ['Education', 'NTU BSc Math & CS (FCH) · UoE Exchange'],
-        ['Silicon', profile.siliconHighlight],
+        ['Education', 'NTU BSc Math & CS'],
         ['Interests', profile.interests],
         ['Theme', `${currentTheme} (${THEMES[currentTheme]})`],
       ];
