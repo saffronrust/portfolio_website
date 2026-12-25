@@ -59,20 +59,15 @@ src/
     └── global.css              # Themes, card/banner meshes, animations & print styles
 ```
 
-## Lighthouse Audit
+## Audits & Performance
 
-Audited all **13 static routes** on the live Cloudflare Pages deployment (`https://saffronrust.pages.dev`) via Lighthouse CLI (**18 runs**: all 13 pages on mobile + all 5 layout templates on desktop, **2026-12-26**):
+Audited live on **2026-12-26** (`https://saffronrust.pages.dev`):
 
-| Scope | Performance | Accessibility | Best Practices | SEO | LCP | CLS |
-| --- | :---: | :---: | :---: | :---: | :---: | :---: |
-| `/` (Mobile) | **100** | **100** | **100** | **100** | `1.2 s` | `0` |
-| `/` (Desktop) | **100** | **100** | **100** | **100** | `0.4 s` | `0.005` |
-| `/projects/`, `/contact/`, `/projects/[slug]/` (Mobile) | **100** | **100** | **100** | **100** | `1.0 s` | `0` |
-| `/projects/`, `/contact/`, `/projects/2x2-systolic-array/` (Desktop) | **100** | **100** | **100** | **100** | `0.3 s` | `0` |
-| `/404.html` (Mobile / Desktop) | **100** | **100** | **100** | **100** | `1.2 s` / `0.4 s` | `0.001` / `0` |
-
-- **WCAG 2.2 AA highlights:** Text contrast `≥ 4.5:1` verified programmatically across all 5 themes (`red`, `gold`, `ado`, `zzz`, `prx`), `24×24px` touch targets on theme switcher dots, explicit SVG logo dimensions, and matched accessible button names (`label-content-name-mismatch` resolved on `#terminal-widget-toggle` and sidebar trigger).
-- **Security & caching (`public/_headers`):** Strict `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, immutable caching for `/_astro/*`, and 7-day `Cache-Control` for `/logos/*`, `/favicon.svg`, and `/apple-touch-icon.png`.
+- **Lighthouse CLI (all 13 routes, 18 mobile/desktop runs):** **`100 / 100 / 100 / 100`** across Performance, Accessibility, Best Practices, and SEO (`0.3–0.4 s` desktop LCP, `1.0–1.2 s` mobile LCP, `0–0.005` CLS).
+- **Cloudflare Web Analytics (Real-User Core Web Vitals):** `99%` Good LCP (`128 ms` P50, `377 ms` P75), `100%` Good INP (`18 ms` P75), `99%` Good CLS *(mobile `visualViewport` CLS fix deployed)*.
+- **Payload & Compression:** `~68 KB` Brotli initial load on `/` (lazy-loaded terminal engine: `12.3 KB` Brotli); `Content-Encoding: br` and `Cache-Control` verified live.
+- **Accessibility & QA:** Programmatically verified WCAG text contrast `≥ 4.5:1` across all 5 themes, `24×24px` touch targets, `320px` reflow & `scroll-padding` focus clearance, `0` internal broken links, valid `Person` JSON-LD / OG cards, and all `20/20` + bonus terminal achievements verified live.
+- **Security Headers (`public/_headers`):** Strict `Content-Security-Policy`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, and `Permissions-Policy`.
 
 ## Local Development
 
