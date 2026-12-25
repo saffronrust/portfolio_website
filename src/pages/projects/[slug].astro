@@ -43,6 +43,7 @@ const cliFile = project.data.cliFile ?? `${project.id.replace(/-/g, '_')}.md`;
 <BaseLayout
   title={`${project.data.title} — ${SITE.name}`}
   description={project.data.summary}
+  ogImage={`/og/${project.id}.png`}
 >
   <div class={showToc ? 'py-12 pb-24 lg:py-16 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12' : 'py-12 pb-24 lg:py-16'}>
     <main id="main-content" class="max-w-3xl">

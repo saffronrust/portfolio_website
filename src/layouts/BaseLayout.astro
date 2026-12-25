@@ -13,11 +13,12 @@ import { SITE } from '../data/site';
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
 }
 
-const { title = SITE.title, description = SITE.description } = Astro.props;
+const { title = SITE.title, description = SITE.description, ogImage = '/og-image.png' } = Astro.props;
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
-const ogImageUrl = new URL('/og-image.png', Astro.site);
+const ogImageUrl = new URL(ogImage, Astro.site);
 const cfAnalyticsToken = import.meta.env.PUBLIC_CF_WEB_ANALYTICS_TOKEN;
 const personSchema = {
   '@context': 'https://schema.org',
