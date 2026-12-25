@@ -1298,8 +1298,9 @@ summary:focus-visible {
   outline: none;
 }
 
-.project-filter-chip[data-active="true"] {
-  border-color: var(--site-accent, #ef4444);
+.project-filter-chip[data-active="true"],
+.project-view-btn[data-active="true"] {
+  border-color: var(--site-accent-border, rgba(239, 68, 68, 0.35));
   background-color: var(--site-accent-bg, rgba(239, 68, 68, 0.14));
   color: var(--site-accent-soft, #fca5a5);
 }

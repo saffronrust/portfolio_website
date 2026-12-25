@@ -13,232 +13,429 @@ const githubRepos = await getGitHubRepoProjects(
   curatedProjects.map((p) => p.data.repoUrl)
 );
 
+const hashString = (value: string): number => {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+};
+
+const getProjectVisual = (slug: string, category: string) => {
+  const s = slug.toLowerCase();
+  const c = category.toLowerCase();
+  if (s === '2x2-systolic-array') return { art: 'art-silicon', icon: 'silicon' as const };
+  if (s.includes('systolic') || s.includes('chip')) return { art: 'art-post-2', icon: 'chip' as const };
+  if (s.includes('daybreak')) return { art: 'art-daybreak', icon: 'daybreak' as const };
+  if (s.includes('darksight')) return { art: 'art-daybreak', icon: 'wave' as const };
+  if (s.includes('alpha')) return { art: 'art-alpha', icon: 'alpha' as const };
+  if (s.includes('verity')) return { art: 'art-verity', icon: 'verity' as const };
+  if (c.includes('discord') || s.includes('raid')) return { art: 'art-alpha', icon: 'default' as const };
+  if (c.includes('web')) return { art: 'art-verity', icon: 'default' as const };
+  if (c.includes('python')) return { art: 'art-post-2', icon: 'default' as const };
+  const arts = ['art-silicon', 'art-daybreak', 'art-alpha', 'art-verity', 'art-post-2'];
+  return { art: arts[hashString(s) % arts.length], icon: 'default' as const };
+};
+
+const extractGroupYear = (year: string): string => {
+  const matches = year.match(/\d{4}/g);
+  return matches && matches.length > 0 ? matches[matches.length - 1] : year;
+};
+
 const archiveItems = [
-  ...curatedProjects.map((p) => ({
-    kind: 'curated' as const,
-    year: p.data.year,
-    title: p.data.title,
-    href: `/projects/${p.id}`,
-    external: false,
-    category: p.data.category,
-    summary: p.data.summary,
-    tags: p.data.tags.slice(0, 4),
-    repoUrl: p.data.repoUrl,
-    liveUrl: p.data.liveUrl,
-  })),
-  ...githubRepos.map((repo) => ({
-    kind: 'github' as const,
-    year: repo.year,
-    title: repo.title,
-    href: repo.repoUrl,
-    external: true,
-    category: repo.category,
-    summary: repo.summary,
-    tags: repo.tags,
-    repoUrl: repo.repoUrl,
-    liveUrl: repo.liveUrl,
-  })),
+  ...curatedProjects.map((p) => {
+    const visual = getProjectVisual(p.id, p.data.category);
+    return {
+      kind: 'curated' as const,
+      id: p.id,
+      year: p.data.year,
+      groupYear: extractGroupYear(p.data.year),
+      title: p.data.title,
+      href: `/projects/${p.id}`,
+      external: false,
+      category: p.data.category,
+      summary: p.data.summary,
+      tags: p.data.tags.slice(0, 3),
+      repoUrl: p.data.repoUrl,
+      liveUrl: p.data.liveUrl,
+      blogUrl: p.data.blogUrl,
+      art: visual.art,
+      icon: visual.icon,
+    };
+  }),
+  ...githubRepos.map((repo) => {
+    const visual = getProjectVisual(repo.id, repo.category);
+    return {
+      kind: 'github' as const,
+      id: repo.id,
+      year: repo.year,
+      groupYear: extractGroupYear(repo.year),
+      title: repo.title,
+      href: repo.repoUrl,
+      external: true,
+      category: repo.category,
+      summary: repo.summary,
+      tags: repo.tags.slice(0, 3),
+      repoUrl: repo.repoUrl,
+      liveUrl: repo.liveUrl,
+      blogUrl: undefined,
+      art: visual.art,
+      icon: visual.icon,
+    };
+  }),
 ];
 
 const categorySet = new Set(archiveItems.map((p) => p.category));
 const filterCategories = ['All', ...Array.from(categorySet)];
+const groupYears = Array.from(new Set(archiveItems.map((p) => p.groupYear))).sort((a, b) =>
+  b.localeCompare(a)
+);
 ---
 
 <BaseLayout
   title={`All Projects — ${SITE.name}`}
   description={`Complete engineering project archive by ${SITE.name}: custom ASIC design, FPGA prototyping, adversarial ML defense, game AI, and web engineering.`}
 >
-  <main id="main-content" class="lg:py-24">
+  <main id="main-content" class="py-12 pb-24 lg:py-16">
     <BackLink href="/" label={SITE.name} />
 
-    <h1 class="text-4xl font-bold tracking-tight text-zinc-100 sm:text-5xl">
-      All Projects
-    </h1>
-    <p class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
-      Archive of selected hardware, machine learning, and software engineering projects. Click any title to open its detailed write-up.
-    </p>
-
-    <div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <div
-        id="project-filter-chips"
-        role="group"
-        aria-label="Filter projects by category"
-        class="flex flex-wrap items-center gap-2"
-      >
-        {filterCategories.map((cat, idx) => (
-          <button
-            type="button"
-            data-filter-category={cat}
-            data-active={idx === 0 ? 'true' : 'false'}
-            class="project-filter-chip rounded-full border border-zinc-800 bg-[var(--site-surface-alt)] px-3 py-1 font-mono text-xs font-medium text-zinc-300 transition-colors hover:border-red-500/50 hover:text-zinc-100"
-          >
-            {cat}
-          </button>
-        ))}
+    <div class="mt-2 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-4xl font-bold tracking-tight text-zinc-100 sm:text-5xl">
+          All Projects
+        </h1>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-400 sm:text-base">
+          Archive of hardware, machine learning, and software engineering projects. Every card opens its detailed write-up or source repository.
+        </p>
       </div>
 
-      <div class="flex items-center gap-3">
-        <label for="project-search-input" class="sr-only">Search projects</label>
-        <input
-          id="project-search-input"
-          type="search"
-          placeholder="Search title, tag, or year…"
-          class="w-full rounded-md border border-zinc-800 bg-[var(--site-surface)] px-3 py-1.5 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-red-500/60 focus:outline-none sm:w-56"
-        />
-        <span id="project-filter-count" class="shrink-0 font-mono text-[11px] text-zinc-400">
-          {archiveItems.length}/{archiveItems.length}
-        </span>
+      <div
+        id="project-view-toggle"
+        role="group"
+        aria-label="View mode"
+        class="inline-flex items-center rounded-full border border-[var(--site-hairline)] bg-[var(--site-surface)] p-0.5 font-mono text-[11px]"
+      >
+        <button
+          type="button"
+          data-view-mode="grid"
+          data-active="true"
+          class="project-view-btn rounded-full border border-transparent px-3 py-1 font-medium text-zinc-400 transition-colors hover:text-zinc-200"
+        >
+          Grid
+        </button>
+        <button
+          type="button"
+          data-view-mode="table"
+          data-active="false"
+          class="project-view-btn rounded-full border border-transparent px-3 py-1 font-medium text-zinc-400 transition-colors hover:text-zinc-200"
+        >
+          Table
+        </button>
       </div>
     </div>
 
-    <table class="mt-8 w-full border-collapse text-left">
-      <thead class="sticky top-0 z-10 border-b border-white/10 bg-[var(--site-bg)]/90 px-6 py-5 backdrop-blur">
-        <tr>
-          <th class="py-4 pr-4 text-sm font-semibold text-zinc-200 sm:pr-8">Year</th>
-          <th class="py-4 pr-4 text-sm font-semibold text-zinc-200 sm:pr-8">Project</th>
-          <th class="hidden py-4 pr-8 text-sm font-semibold text-zinc-200 lg:table-cell">Category</th>
-          <th class="hidden py-4 pr-8 text-sm font-semibold text-zinc-200 lg:table-cell">Built with</th>
-          <th class="hidden py-4 text-sm font-semibold text-zinc-200 sm:table-cell">Links</th>
-        </tr>
-      </thead>
-      <tbody>
-        {archiveItems.map((project) => (
-          <tr
-            class="project-archive-row border-b border-white/10 last:border-none"
-            data-category={project.category}
-            data-search={`${project.title} ${project.category} ${project.year} ${project.tags.join(' ')} ${project.summary}`.toLowerCase()}
+    <div class="sticky top-0 z-20 -mx-6 mt-8 border-y border-[var(--site-hairline)] bg-[var(--site-bg)]/85 px-6 py-3.5 backdrop-blur-md md:-mx-12 md:px-12 lg:-mx-24 lg:px-24">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          id="project-filter-chips"
+          role="group"
+          aria-label="Filter projects by category"
+          class="flex flex-wrap items-center gap-1.5"
+        >
+          {filterCategories.map((cat, idx) => (
+            <button
+              type="button"
+              data-filter-category={cat}
+              data-active={idx === 0 ? 'true' : 'false'}
+              class="project-filter-chip rounded-full border border-[var(--site-hairline)] bg-[var(--site-surface)] px-3 py-1 font-mono text-[11px] font-medium text-zinc-300 transition-colors hover:border-[var(--site-hairline-hover)] hover:text-zinc-100"
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <div class="relative w-full lg:w-64">
+          <label for="project-search-input" class="sr-only">Search projects</label>
+          <input
+            id="project-search-input"
+            type="search"
+            placeholder="Search projects, tags, year…"
+            class="w-full rounded-full border border-[var(--site-hairline)] bg-[var(--site-surface)] py-1.5 pl-4 pr-14 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-[var(--site-accent-border)] focus:outline-none"
+          />
+          <span
+            id="project-filter-count"
+            class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-[var(--site-hairline)] bg-[var(--site-bg)] px-2 py-0.5 font-mono text-[10px] text-zinc-400"
           >
-            <td class="whitespace-nowrap py-4 pr-4 align-top font-mono text-xs text-zinc-400 sm:pr-8 sm:text-sm">
-              {project.year}
-            </td>
+            {archiveItems.length}/{archiveItems.length}
+          </span>
+        </div>
+      </div>
+    </div>
 
-            <td class="py-4 pr-4 align-top sm:pr-8">
-              <div class="flex flex-wrap items-center gap-2">
-                <a
-                  href={project.href}
-                  target={project.external ? '_blank' : undefined}
-                  rel={project.external ? 'noopener noreferrer' : undefined}
-                  class="group inline-flex items-baseline text-base font-semibold leading-snug text-zinc-100 transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
+    <!-- Grid View (grouped by year) -->
+    <div id="projects-grid-view" class="mt-10 space-y-12">
+      {groupYears.map((yr) => {
+        const items = archiveItems.filter((p) => p.groupYear === yr);
+        return (
+          <section class="project-year-group" data-year-group={yr}>
+            <div class="mb-5 flex items-center gap-3">
+              <h2 class="font-mono text-xs font-bold tracking-widest text-[var(--site-accent)]">
+                {yr}
+              </h2>
+              <span class="h-px flex-1 bg-[var(--site-hairline)]" aria-hidden="true"></span>
+              <span class="project-year-count font-mono text-[11px] text-zinc-400">
+                {items.length} {items.length === 1 ? 'project' : 'projects'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {items.map((project) => (
+                <article
+                  class="project-archive-item card-openai group flex flex-col overflow-hidden"
+                  data-category={project.category}
+                  data-year-group={yr}
+                  data-search={`${project.title} ${project.category} ${project.year} ${project.tags.join(' ')} ${project.summary}`.toLowerCase()}
                 >
-                  <span>{project.title}</span>
-                  <span
-                    aria-hidden="true"
-                    class="ml-1 inline-block text-xs text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--site-accent-soft)]"
-                  >
-                    {project.external ? '↗' : '→'}
-                  </span>
-                </a>
-              </div>
-              <p class="mt-1 text-xs text-zinc-500 lg:hidden">
-                {project.category}
-              </p>
-              <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-300 sm:hidden">
-                <a
-                  href={project.repoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 transition-colors hover:text-[var(--site-accent-soft)]"
-                >
-                  <span>GitHub</span>
-                  <span aria-hidden="true" class="text-[10px] text-zinc-500">&#8599;</span>
-                </a>
-                {project.liveUrl && (
+                  <div class={`${project.art} flex h-28 items-center justify-between px-5`}>
+                    <span class="mb-3 self-end rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[10px] text-zinc-200 backdrop-blur-sm">
+                      {project.year}
+                    </span>
+
+                    {project.icon === 'silicon' && (
+                      <svg viewBox="0 0 112 112" class="h-14 w-14 opacity-95" fill="none" aria-hidden="true">
+                        <rect x="20" y="20" width="72" height="72" rx="10" stroke="var(--site-accent)" stroke-width="2" fill="rgba(5,5,6,0.55)" />
+                        <rect x="31" y="31" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" />
+                        <rect x="60" y="31" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" />
+                        <rect x="31" y="60" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" />
+                        <rect x="60" y="60" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" />
+                      </svg>
+                    )}
+
+                    {project.icon === 'chip' && (
+                      <svg viewBox="0 0 64 64" class="h-12 w-12 opacity-90" fill="none" stroke="var(--site-accent-soft)" stroke-width="1.8" aria-hidden="true">
+                        <rect x="16" y="16" width="32" height="32" rx="5" fill="rgba(5,5,6,0.55)" stroke="var(--site-accent)" />
+                        <line x1="26" y1="8" x2="26" y2="16" /><line x1="38" y1="8" x2="38" y2="16" />
+                        <line x1="26" y1="48" x2="26" y2="56" /><line x1="38" y1="48" x2="38" y2="56" />
+                        <line x1="8" y1="26" x2="16" y2="26" /><line x1="8" y1="38" x2="16" y2="38" />
+                        <line x1="48" y1="26" x2="56" y2="26" /><line x1="48" y1="38" x2="56" y2="38" />
+                      </svg>
+                    )}
+
+                    {project.icon === 'daybreak' && (
+                      <svg viewBox="0 0 84 64" class="h-12 w-16 opacity-95" fill="none" aria-hidden="true">
+                        <rect x="6" y="8" width="72" height="48" rx="6" stroke="rgba(255,255,255,0.6)" stroke-width="1.6" fill="rgba(5,5,6,0.48)" />
+                        <path d="M14 40 Q26 16, 38 38 T62 24 T70 36" stroke="var(--site-accent-soft)" stroke-width="1.8" stroke-dasharray="3 2" />
+                        <line x1="42" y1="8" x2="42" y2="56" stroke="var(--site-accent)" stroke-width="1.6" />
+                      </svg>
+                    )}
+
+                    {project.icon === 'wave' && (
+                      <svg viewBox="0 0 80 80" class="h-12 w-12 opacity-90" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <line x1="16" y1="44" x2="16" y2="36" />
+                        <line x1="26" y1="54" x2="26" y2="26" />
+                        <line x1="36" y1="62" x2="36" y2="18" stroke="var(--site-accent-soft)" />
+                        <line x1="46" y1="50" x2="46" y2="30" stroke="var(--site-accent)" />
+                        <line x1="56" y1="58" x2="56" y2="22" />
+                        <line x1="66" y1="46" x2="66" y2="34" />
+                      </svg>
+                    )}
+
+                    {project.icon === 'alpha' && (
+                      <svg viewBox="0 0 72 72" class="h-12 w-12 opacity-95" fill="none" aria-hidden="true">
+                        <rect x="8" y="8" width="56" height="56" rx="4" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="rgba(5,5,6,0.48)" />
+                        <line x1="26" y1="8" x2="26" y2="64" stroke="rgba(255,255,255,0.25)" />
+                        <line x1="46" y1="8" x2="46" y2="64" stroke="rgba(255,255,255,0.25)" />
+                        <line x1="8" y1="26" x2="64" y2="26" stroke="rgba(255,255,255,0.25)" />
+                        <line x1="8" y1="46" x2="64" y2="46" stroke="rgba(255,255,255,0.25)" />
+                        <circle cx="17" cy="36" r="4" fill="var(--site-accent)" />
+                        <circle cx="36" cy="17" r="4" fill="var(--site-accent-soft)" />
+                        <circle cx="55" cy="55" r="4" fill="#f4f4f5" />
+                      </svg>
+                    )}
+
+                    {project.icon === 'verity' && (
+                      <svg viewBox="0 0 80 64" class="h-11 w-14 opacity-95" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2" aria-hidden="true">
+                        <circle cx="18" cy="32" r="10" />
+                        <rect x="33" y="22" width="18" height="20" stroke="var(--site-accent-soft)" />
+                        <polygon points="65,22 75,42 55,42" stroke="var(--site-accent)" />
+                      </svg>
+                    )}
+
+                    {project.icon === 'default' && (
+                      <svg viewBox="0 0 72 72" class="h-12 w-12 opacity-95" fill="none" aria-hidden="true">
+                        <polygon points="36,10 60,24 60,48 36,62 12,48 12,24" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" fill="rgba(5,5,6,0.45)" />
+                        <polygon points="36,22 49,29 49,43 36,50 23,43 23,29" stroke="var(--site-accent)" stroke-width="1.6" />
+                        <circle cx="36" cy="36" r="4" fill="var(--site-accent-soft)" />
+                      </svg>
+                    )}
+                  </div>
+
+                  <div class="flex flex-1 flex-col p-5">
+                    <p class="font-mono text-[11px] text-[var(--site-accent-soft)]">
+                      {project.category}
+                    </p>
+                    <h3 class="mt-1 text-base font-semibold text-zinc-100">
+                      <a
+                        href={project.href}
+                        target={project.external ? '_blank' : undefined}
+                        rel={project.external ? 'noopener noreferrer' : undefined}
+                        class="transition-colors hover:text-[var(--site-accent-soft)]"
+                      >
+                        {project.title}
+                      </a>
+                    </h3>
+                    <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+                      {project.summary}
+                    </p>
+
+                    <div class="mt-auto pt-4">
+                      <div class="flex flex-wrap gap-1.5">
+                        {project.tags.map((tag) => (
+                          <span class="rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--site-accent-soft)]">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div class="mt-3.5 flex flex-wrap gap-3.5 border-t border-[var(--site-hairline)] pt-3 text-xs font-medium text-zinc-300">
+                        <a
+                          href={project.repoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="transition-colors hover:text-[var(--site-accent-soft)]"
+                        >
+                          GitHub &#8599;
+                        </a>
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="transition-colors hover:text-[var(--site-accent-soft)]"
+                          >
+                            Live App &#8599;
+                          </a>
+                        )}
+                        {!project.external && (
+                          <a
+                            href={project.href}
+                            class="transition-colors hover:text-[var(--site-accent-soft)]"
+                          >
+                            Write-up &rarr;
+                          </a>
+                        )}
+                        {project.blogUrl && (
+                          <a
+                            href={project.blogUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="transition-colors hover:text-[var(--site-accent-soft)]"
+                          >
+                            Blog &#8599;
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </div>
+
+    <!-- Table View -->
+    <div id="projects-table-view" hidden class="mt-10">
+      <div class="card-cloud overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr class="border-b border-[var(--site-hairline)] font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+              <th class="px-5 py-3">Year</th>
+              <th class="px-5 py-3">Project</th>
+              <th class="hidden px-5 py-3 lg:table-cell">Category</th>
+              <th class="hidden px-5 py-3 md:table-cell">Built with</th>
+              <th class="px-5 py-3">Links</th>
+            </tr>
+          </thead>
+          <tbody>
+            {archiveItems.map((project) => (
+              <tr
+                class="project-archive-row border-b border-[var(--site-hairline)] last:border-none hover:bg-[var(--site-surface-elevated)]/60"
+                data-category={project.category}
+                data-search={`${project.title} ${project.category} ${project.year} ${project.tags.join(' ')} ${project.summary}`.toLowerCase()}
+              >
+                <td class="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-zinc-400">
+                  {project.year}
+                </td>
+                <td class="px-5 py-3.5">
                   <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 transition-colors hover:text-[var(--site-accent-soft)]"
+                    href={project.href}
+                    target={project.external ? '_blank' : undefined}
+                    rel={project.external ? 'noopener noreferrer' : undefined}
+                    class="font-semibold text-zinc-100 transition-colors hover:text-[var(--site-accent-soft)]"
                   >
-                    <span>Live App</span>
-                    <span aria-hidden="true" class="text-[10px] text-zinc-500">&#8599;</span>
+                    {project.title}
                   </a>
-                )}
-              </div>
-            </td>
-
-            <td class="hidden py-4 pr-8 align-top text-sm text-zinc-400 lg:table-cell">
-              {project.category}
-            </td>
-
-            <td class="hidden py-4 pr-8 align-top lg:table-cell">
-              <ul class="flex flex-wrap gap-1.5" aria-label={`Technologies for ${project.title}`}>
-                {project.tags.map((tag) => (
-                  <li class="flex items-center rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-3 py-1 text-xs font-medium leading-5 text-[var(--site-accent-soft)]">
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            </td>
-
-            <td class="hidden py-4 align-top sm:table-cell">
-              <ul class="flex flex-col gap-1.5 text-sm font-medium text-zinc-300">
-                <li>
+                </td>
+                <td class="hidden px-5 py-3.5 text-xs text-zinc-400 lg:table-cell">
+                  {project.category}
+                </td>
+                <td class="hidden px-5 py-3.5 md:table-cell">
+                  <div class="flex flex-wrap gap-1">
+                    {project.tags.map((tag) => (
+                      <span class="rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-2 py-0.5 text-[10px] text-[var(--site-accent-soft)]">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </td>
+                <td class="whitespace-nowrap px-5 py-3.5 text-xs text-zinc-300">
                   <a
                     href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="group inline-flex items-baseline whitespace-nowrap transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
+                    class="transition-colors hover:text-[var(--site-accent-soft)]"
                   >
-                    <span>GitHub</span>
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                      class="ml-0.5 inline-block h-3.5 w-3.5 shrink-0 translate-y-px transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
-                        clip-rule="evenodd"
-                      />
-                    </svg>
+                    GitHub &#8599;
                   </a>
-                </li>
-                {project.liveUrl && (
-                  <li>
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="group inline-flex items-baseline whitespace-nowrap text-[var(--site-accent-soft)] transition-colors hover:text-[var(--site-accent)] focus-visible:text-[var(--site-accent)]"
-                    >
-                      <span>Live App</span>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                        class="ml-0.5 inline-block h-3.5 w-3.5 shrink-0 translate-y-px transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        aria-hidden="true"
-                      >
-                        <path
-                          fill-rule="evenodd"
-                          d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
-                          clip-rule="evenodd"
-                        />
-                      </svg>
-                    </a>
-                  </li>
-                )}
-              </ul>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
 
-    <p
-      id="project-filter-empty"
-      hidden
-      class="mt-6 rounded-lg border border-zinc-800 bg-[var(--site-surface)] px-4 py-6 text-center font-mono text-xs text-zinc-400"
-    >
-      No matching projects found. Clear your search or select “All”.
-    </p>
+    <!-- Empty State -->
+    <div id="project-filter-empty" hidden class="mt-10">
+      <div class="card-cloud mx-auto max-w-xl overflow-hidden text-center">
+        <div class="art-verity flex h-28 items-center justify-center">
+          <svg viewBox="0 0 112 88" class="h-16 w-20 opacity-90" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="96" height="72" rx="8" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" fill="rgba(5,5,6,0.48)" />
+            <rect x="42" y="30" width="28" height="28" rx="4" stroke="var(--site-accent)" stroke-width="1.6" stroke-dasharray="3 2.5" fill="color-mix(in srgb, var(--site-accent) 14%, transparent)" />
+            <line x1="50" y1="38" x2="62" y2="50" stroke="var(--site-accent-soft)" stroke-width="1.6" stroke-linecap="round" />
+            <line x1="62" y1="38" x2="50" y2="50" stroke="var(--site-accent-soft)" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="p-6">
+          <p class="font-mono text-xs text-[var(--site-accent-soft)]">0 MATCHES FOUND</p>
+          <p class="mt-2 text-sm text-zinc-400">No projects match your current filter or search query.</p>
+          <button
+            id="project-filter-reset"
+            type="button"
+            class="mt-4 rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-4 py-1.5 text-xs font-medium text-[var(--site-accent-soft)] transition-colors hover:border-[var(--site-accent)]"
+          >
+            Clear Filters
+          </button>
+        </div>
+      </div>
+    </div>
 
-    <div class="mt-12 border-t border-white/10 pt-8 text-sm text-zinc-500">
+    <div class="mt-12 border-t border-[var(--site-hairline)] pt-8 text-sm text-zinc-500">
       <a
         href="/contact"
-        class="font-medium text-zinc-300 transition-colors hover:text-red-400"
+        class="font-medium text-zinc-300 transition-colors hover:text-[var(--site-accent-soft)]"
       >
         Contact &rarr;
       </a>
@@ -246,48 +443,97 @@ const filterCategories = ['All', ...Array.from(categorySet)];
 
     <script is:inline>
       (() => {
-        const initProjectFilters = () => {
+        const initProjectArchive = () => {
           const chips = Array.from(document.querySelectorAll('.project-filter-chip'));
+          const viewBtns = Array.from(document.querySelectorAll('.project-view-btn'));
           const search = document.getElementById('project-search-input');
+          const gridView = document.getElementById('projects-grid-view');
+          const tableView = document.getElementById('projects-table-view');
+          const cards = Array.from(document.querySelectorAll('.project-archive-item'));
           const rows = Array.from(document.querySelectorAll('.project-archive-row'));
+          const yearGroups = Array.from(document.querySelectorAll('.project-year-group'));
           const countEl = document.getElementById('project-filter-count');
           const emptyEl = document.getElementById('project-filter-empty');
-          if (!rows.length || !chips.length || !search) return;
+          const resetBtn = document.getElementById('project-filter-reset');
+
+          if (!search || !gridView || !tableView) return;
           if (search.dataset.bound === 'true') return;
           search.dataset.bound = 'true';
 
           let activeCategory = 'All';
+          let viewMode = 'grid';
+
+          const setView = (next) => {
+            viewMode = next === 'table' ? 'table' : 'grid';
+            viewBtns.forEach((b) => {
+              b.setAttribute('data-active', b.getAttribute('data-view-mode') === viewMode ? 'true' : 'false');
+            });
+            const hasMatches = cards.some((c) => !c.hidden);
+            gridView.hidden = viewMode !== 'grid' || !hasMatches;
+            tableView.hidden = viewMode !== 'table' || !hasMatches;
+          };
+
           const apply = () => {
             const q = search.value.trim().toLowerCase();
             let visible = 0;
+
+            for (const card of cards) {
+              const cat = card.getAttribute('data-category') || '';
+              const hay = card.getAttribute('data-search') || '';
+              const show = (activeCategory === 'All' || cat === activeCategory) && (!q || hay.includes(q));
+              card.hidden = !show;
+              if (show) visible++;
+            }
+
             for (const row of rows) {
               const cat = row.getAttribute('data-category') || '';
               const hay = row.getAttribute('data-search') || '';
-              const matchCat = activeCategory === 'All' || cat === activeCategory;
-              const matchQ = !q || hay.includes(q);
-              const show = matchCat && matchQ;
-              row.hidden = !show;
-              if (show) visible++;
+              row.hidden = !((activeCategory === 'All' || cat === activeCategory) && (!q || hay.includes(q)));
             }
-            if (countEl) countEl.textContent = `${visible}/${rows.length}`;
+
+            for (const group of yearGroups) {
+              const groupCards = Array.from(group.querySelectorAll('.project-archive-item'));
+              const shown = groupCards.filter((c) => !c.hidden).length;
+              group.hidden = shown === 0;
+              const counter = group.querySelector('.project-year-count');
+              if (counter) counter.textContent = `${shown} ${shown === 1 ? 'project' : 'projects'}`;
+            }
+
+            if (countEl) countEl.textContent = `${visible}/${cards.length}`;
             if (emptyEl) emptyEl.hidden = visible > 0;
+            gridView.hidden = viewMode !== 'grid' || visible === 0;
+            tableView.hidden = viewMode !== 'table' || visible === 0;
           };
 
           chips.forEach((chip) => {
             chip.addEventListener('click', () => {
               activeCategory = chip.getAttribute('data-filter-category') || 'All';
-              chips.forEach((c) => {
-                c.setAttribute('data-active', c === chip ? 'true' : 'false');
-              });
+              chips.forEach((c) => c.setAttribute('data-active', c === chip ? 'true' : 'false'));
               apply();
             });
           });
+
+          viewBtns.forEach((btn) => {
+            btn.addEventListener('click', () => {
+              setView(btn.getAttribute('data-view-mode'));
+            });
+          });
+
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              activeCategory = 'All';
+              search.value = '';
+              chips.forEach((c, idx) => c.setAttribute('data-active', idx === 0 ? 'true' : 'false'));
+              apply();
+            });
+          }
+
           search.addEventListener('input', apply);
           apply();
         };
 
-        initProjectFilters();
-        document.addEventListener('astro:page-load', initProjectFilters);
+        initProjectArchive();
+        document.addEventListener('astro:page-load', initProjectArchive);
       })();
     </script>
   </main>
