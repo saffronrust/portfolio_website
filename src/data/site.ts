@@ -174,7 +174,12 @@ export const SITE = {
       summary:
         "Completed an overseas semester exchange at the University of Edinburgh's School of Informatics.",
       activities: ['Eclipse Esports Society'],
-      tags: [],
+      tags: [
+        'Machine Learning',
+        'Theoretical Computer Science',
+        'Computer Security',
+        'Operations Research',
+      ],
     },
   ] satisfies EducationItem[],
   contactLinks: [
