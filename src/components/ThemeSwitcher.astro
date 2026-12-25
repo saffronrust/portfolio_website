@@ -1,7 +1,7 @@
 ---
 const presets = [
   { id: 'red', label: 'Crimson (default)', color: '#ef4444' },
-  { id: 'crt', label: 'CRT Green', color: '#33ff66' },
+  { id: 'gold', label: 'Gold & Black', color: '#eab308' },
   { id: 'ado', label: 'Ado Blue', color: '#91c1e7' },
   { id: 'zzz', label: 'ZZZ Orange', color: '#f68b2f' },
   { id: 'prx', label: 'PRX Magenta', color: '#e879f9' },
@@ -24,7 +24,7 @@ const presets = [
 
 <script is:inline>
   (() => {
-    const VALID = ['red', 'crt', 'ado', 'zzz', 'prx'];
+    const VALID = ['red', 'gold', 'ado', 'zzz', 'prx'];
     const TRIED_KEY = 'zjl-terminal-themes-tried';
     const syncDots = (theme) => {
       document.querySelectorAll('[data-theme-dot]').forEach((btn) => {

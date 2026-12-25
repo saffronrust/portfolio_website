@@ -7,7 +7,7 @@ const quickCommands = [
   'wafer',
   'blog',
   'prx',
-  'theme crt',
+  'theme gold',
 ];
 ---
 
@@ -221,7 +221,7 @@ const quickCommands = [
 
     try {
       const savedTheme = localStorage.getItem('zjl-site-theme');
-      if (savedTheme && ['red', 'crt', 'ado', 'zzz', 'prx'].includes(savedTheme)) {
+      if (savedTheme && ['red', 'gold', 'ado', 'zzz', 'prx'].includes(savedTheme)) {
         panel.setAttribute('data-term-theme', savedTheme);
       }
       const savedAch = JSON.parse(localStorage.getItem('zjl-terminal-achievements') || '[]');

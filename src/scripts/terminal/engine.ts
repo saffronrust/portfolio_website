@@ -160,7 +160,7 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
     const lines: Array<{ prefix: string; text: string; role: TextRole }> = [
       { prefix: 'ZJL-BIOS v26.12 ', text: '(C) 2026 CLI Shell', role: 'text' },
       { prefix: 'VFS : ', text: `Mounted /home/zjl (about.txt, ${data.projects.length} projects/, ${data.blogPosts.length} blog/)`, role: 'muted' },
-      { prefix: 'CLI : ', text: "Ready. Try 'help', 'wafer', 'blog', or 'theme crt --global'.", role: 'soft' },
+      { prefix: 'CLI : ', text: "Ready. Try 'help', 'wafer', 'blog', or 'theme gold --global'.", role: 'soft' },
     ];
 
     if (reducedMotion) {

@@ -69,7 +69,7 @@ const personSchema = {
       (() => {
         const CHROME_PALETTES = {
           red: { bg: '#050506', accent: '#ef4444' },
-          crt: { bg: '#040d06', accent: '#33ff66' },
+          gold: { bg: '#060503', accent: '#eab308' },
           ado: { bg: '#141325', accent: '#91c1e7' },
           zzz: { bg: '#050505', accent: '#f68b2f' },
           prx: { bg: '#0a0410', accent: '#e879f9' },
@@ -90,7 +90,7 @@ const personSchema = {
         const applySavedTheme = (doc) => {
           try {
             const saved = localStorage.getItem('zjl-site-theme');
-            if (saved && ['crt', 'ado', 'zzz', 'prx'].includes(saved)) {
+            if (saved && ['gold', 'ado', 'zzz', 'prx'].includes(saved)) {
               doc.documentElement.setAttribute('data-site-theme', saved);
               if (doc === document) syncBrowserChrome(saved);
             } else {

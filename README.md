@@ -4,7 +4,7 @@ Personal engineering portfolio built with **Astro 7**, **Tailwind CSS v4**, and 
 
 ## Features
 
-- **OpenAI-inspired hybrid dark card UI** across every route (`/`, `/projects`, `/projects/[slug]`, `/contact`, and `/404`) with theme-reactive mesh banners, official organization/university SVG logos (`AMD`, `NTU`, `The University of Edinburgh`), and 5 global theme presets (`red`, `crt`, `ado`, `zzz`, `prx`) synced across pages, browser `theme-color`, and SVG favicon
+- **OpenAI-inspired hybrid dark card UI** across every route (`/`, `/projects`, `/projects/[slug]`, `/contact`, and `/404`) with theme-reactive mesh banners, official organization/university SVG logos (`AMD`, `NTU`, `The University of Edinburgh`), and 5 global theme presets (`red`, `gold`, `ado`, `zzz`, `prx`) synced across pages, browser `theme-color`, and SVG favicon
 - **Split-screen desktop homepage** (`36% / 62%`) with sticky sidebar, GitHub/LinkedIn pill links, scroll-spy spring indicator, mobile quick-jump pill bar, cursor spotlight, asymmetric top-3 project spotlight (`1` full-width hero + `2` side-by-side), top-3 square-thumbnail writing grid, and View Transition title morphing
 - **Shared theme-reactive project artwork** (`src/components/ProjectArtwork.astro` + `src/data/projectVisuals.ts`) with optional frontmatter `icon` overrides and deterministic fallbacks for future projects and blog posts
 - **Filterable & searchable Project Archive (`/projects`)** featuring a **`Grid | Table` toggle**, year grouping (`2026`, `2025`, `2024`), sticky pill filter/search bar, empty-state card, and **build-time GitHub repo auto-discovery** (`src/data/github.ts`) alongside 9 curated Markdown/MDX write-ups

@@ -17,7 +17,7 @@ export const ACHIEVEMENTS: AchievementMeta[] = [
   { id: 'true_fan', name: 'True Fan', desc: 'Unlock the PRX, Ado, and ZZZ triple-egg combo' },
   { id: 'amd_bull', name: 'Diamond Hands', desc: 'Check the AMD target stock price' },
   { id: 'global_ricer', name: 'Full Stack Ricer', desc: 'Sync a theme across the entire site' },
-  { id: 'rainbow_chaser', name: 'Rainbow Chaser', desc: 'Try all 5 themes (red, crt, ado, zzz, prx)' },
+  { id: 'rainbow_chaser', name: 'Rainbow Chaser', desc: 'Try all 5 themes (red, gold, ado, zzz, prx)' },
   { id: 'deep_reader', name: 'Deep Reader', desc: 'Scroll all the way to the bottom of the page' },
   { id: 'hiring_manager', name: 'Hiring Manager', desc: 'Open View Full Résumé (/resume.pdf)' },
   { id: 'curious_reader', name: 'Curious Reader', desc: 'Click an article link to saffronrust.blog' },

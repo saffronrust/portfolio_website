@@ -5,7 +5,7 @@ export const THEMES_TRIED_KEY = 'zjl-terminal-themes-tried';
 
 export const THEMES: Record<ThemeName, string> = {
   red: 'Crimson & Black (default)',
-  crt: 'Retro Green Phosphor CRT',
+  gold: 'Gold & Obsidian Black',
   ado: 'Ado Colour Palette',
   zzz: 'Orange & Black',
   prx: 'Paper Rex Magenta',

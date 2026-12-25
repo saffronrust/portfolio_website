@@ -1,6 +1,6 @@
 import type { BlogPost, ContactLink, EducationItem, ExperienceItem } from '../../data/site';
 
-export type ThemeName = 'red' | 'crt' | 'ado' | 'zzz' | 'prx';
+export type ThemeName = 'red' | 'gold' | 'ado' | 'zzz' | 'prx';
 export type AchievementTier = 'milestone' | 'grand' | 'platinum';
 export type TextRole = 'accent' | 'soft' | 'muted' | 'text';
 
