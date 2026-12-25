@@ -419,15 +419,6 @@ html[data-site-theme="prx"] {
   animation: terminal-blink 1.1s steps(1, end) infinite;
 }
 
-.bg-engineering-grid {
-  background-image:
-    linear-gradient(to right, rgba(39, 39, 42, 0.4) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(39, 39, 42, 0.4) 1px, transparent 1px);
-  background-size: 40px 40px;
-  mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 35%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 0%, #000 35%, transparent 100%);
-}
-
 .prose-engineering {
   color: #d4d4d8;
   line-height: 1.75;
@@ -1140,20 +1131,6 @@ html[data-site-theme="prx"] {
 .reveal-on-scroll.is-revealed {
   opacity: 1;
   transform: translateY(0);
-}
-
-/* 4. Card hover border spotlight glow */
-.card-glow {
-  transition: background-color 220ms ease, box-shadow 260ms ease;
-}
-
-@media (min-width: 1024px) {
-  .group:hover > .card-glow {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
-      inset 0 0 0 1px var(--site-accent-border, rgba(239, 68, 68, 0.22)),
-      0 10px 32px -12px rgba(0, 0, 0, 0.65);
-  }
 }
 
 /* 5. Terminal toggle breathing status dot & unlock pulse */

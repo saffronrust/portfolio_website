@@ -1,4 +1,5 @@
 import { SITE } from './site';
+import { fetchWithTimeout } from './fetch';
 
 export interface GitHubRepoProject {
   id: string;
@@ -66,9 +67,6 @@ const fetchPublicRepos = async (): Promise<RawGitHubRepo[]> => {
     cachedRepos = (async () => {
       const username = SITE.githubHandle.replace(/^@/, '').trim();
       const url = `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=100`;
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-
       try {
         const headers: Record<string, string> = {
           Accept: 'application/vnd.github+json',
@@ -79,15 +77,13 @@ const fetchPublicRepos = async (): Promise<RawGitHubRepo[]> => {
           headers.Authorization = `Bearer ${token}`;
         }
 
-        const response = await fetch(url, { headers, signal: controller.signal });
+        const response = await fetchWithTimeout(url, { headers });
         if (!response.ok) return [];
 
         const data = await response.json();
         return Array.isArray(data) ? (data as RawGitHubRepo[]) : [];
       } catch {
         return [];
-      } finally {
-        clearTimeout(timeout);
       }
     })();
   }

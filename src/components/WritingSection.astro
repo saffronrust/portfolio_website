@@ -1,16 +1,10 @@
 ---
 import { SITE } from '../data/site';
 import { getBlogPosts } from '../data/blog';
+import { hashString } from '../data/projectVisuals';
+import ProjectArtwork from './ProjectArtwork.astro';
 
 const posts = await getBlogPosts(3);
-
-const hashString = (value: string): number => {
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
-  }
-  return hash;
-};
 
 const getPostVisual = (title: string, url: string) => {
   const key = `${title} ${url}`.toLowerCase();
@@ -134,26 +128,7 @@ const getPostVisual = (title: string, url: string) => {
                 </svg>
               )}
 
-              {icon === 'chip' && (
-                <svg
-                  viewBox="0 0 64 64"
-                  class="h-16 w-16 opacity-90"
-                  fill="none"
-                  stroke="var(--site-accent-soft)"
-                  stroke-width="1.8"
-                  aria-hidden="true"
-                >
-                  <rect x="16" y="16" width="32" height="32" rx="5" fill="rgba(5,5,6,0.55)" stroke="var(--site-accent)" />
-                  <line x1="26" y1="8" x2="26" y2="16" />
-                  <line x1="38" y1="8" x2="38" y2="16" />
-                  <line x1="26" y1="48" x2="26" y2="56" />
-                  <line x1="38" y1="48" x2="38" y2="56" />
-                  <line x1="8" y1="26" x2="16" y2="26" />
-                  <line x1="8" y1="38" x2="16" y2="38" />
-                  <line x1="48" y1="26" x2="56" y2="26" />
-                  <line x1="48" y1="38" x2="56" y2="38" />
-                </svg>
-              )}
+              {icon === 'chip' && <ProjectArtwork icon="chip" size="md" />}
 
               {icon === 'book' && (
                 <svg
@@ -170,39 +145,9 @@ const getPostVisual = (title: string, url: string) => {
                 </svg>
               )}
 
-              {icon === 'verity' && (
-                <svg
-                  viewBox="0 0 80 64"
-                  class="h-14 w-16 opacity-90"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.8)"
-                  stroke-width="2"
-                  aria-hidden="true"
-                >
-                  <circle cx="18" cy="32" r="10" />
-                  <rect x="33" y="22" width="18" height="20" stroke="var(--site-accent-soft)" />
-                  <polygon points="65,22 75,42 55,42" stroke="var(--site-accent)" />
-                </svg>
-              )}
+              {icon === 'verity' && <ProjectArtwork icon="verity" size="md" />}
 
-              {icon === 'wave' && (
-                <svg
-                  viewBox="0 0 80 80"
-                  class="h-16 w-16 opacity-90"
-                  fill="none"
-                  stroke="rgba(255,255,255,0.75)"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <line x1="16" y1="44" x2="16" y2="36" />
-                  <line x1="26" y1="54" x2="26" y2="26" />
-                  <line x1="36" y1="62" x2="36" y2="18" stroke="var(--site-accent-soft)" />
-                  <line x1="46" y1="50" x2="46" y2="30" stroke="var(--site-accent)" />
-                  <line x1="56" y1="58" x2="56" y2="22" />
-                  <line x1="66" y1="46" x2="66" y2="34" />
-                </svg>
-              )}
+              {icon === 'wave' && <ProjectArtwork icon="wave" size="md" />}
             </div>
 
             <h3 class="mt-2.5 text-sm font-medium leading-snug text-zinc-100 transition-colors group-hover:text-[var(--site-accent-soft)]">

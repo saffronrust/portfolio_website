@@ -1,4 +1,5 @@
 import { SITE, type BlogPost } from './site';
+import { fetchWithTimeout } from './fetch';
 
 const decodeXmlEntities = (value: string): string =>
   value
@@ -38,11 +39,8 @@ let cachedPosts: Promise<BlogPost[]> | null = null;
 export const getBlogPosts = async (limit?: number): Promise<BlogPost[]> => {
   if (!cachedPosts) {
     cachedPosts = (async () => {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 5000);
-
       try {
-        const response = await fetch(SITE.blogRssUrl, { signal: controller.signal });
+        const response = await fetchWithTimeout(SITE.blogRssUrl);
         if (!response.ok) return SITE.fallbackPosts;
 
         const xml = await response.text();
@@ -75,8 +73,6 @@ export const getBlogPosts = async (limit?: number): Promise<BlogPost[]> => {
         return parsed.length > 0 ? parsed : SITE.fallbackPosts;
       } catch {
         return SITE.fallbackPosts;
-      } finally {
-        clearTimeout(timeout);
       }
     })();
   }

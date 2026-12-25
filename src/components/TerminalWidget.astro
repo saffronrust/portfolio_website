@@ -1,95 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
-import { SITE } from '../data/site';
-import { getBlogPosts } from '../data/blog';
-import { getGitHubRepoProjects } from '../data/github';
-
-const projectEntries = (await getCollection('projects')).sort(
-  (a, b) => a.data.order - b.data.order
-);
-
-function cleanMarkdownBody(body = '') {
-  return body
-    .replace(/^---[\s\S]*?---\s*/, '')
-    .replace(/^import\s+.*$/gm, '')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 ($2)')
-    .replace(/`([^`]+)`/g, '$1')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/^#{1,6}\s+/gm, '')
-    .replace(/^[-*]\s+/gm, '• ')
-    .replace(/\r?\n{3,}/g, '\n\n')
-    .trim();
-}
-
-const curatedProjects = projectEntries.map((entry) => ({
-  id: entry.id,
-  cliFile: entry.data.cliFile ?? `${entry.id.replace(/-/g, '_')}.md`,
-  title: entry.data.title,
-  summary: entry.data.summary,
-  highlights: entry.data.highlights ?? [],
-  body: cleanMarkdownBody(entry.body ?? ''),
-  category: entry.data.category,
-  year: entry.data.year,
-  repoUrl: entry.data.repoUrl,
-  liveUrl: entry.data.liveUrl ?? null,
-  blogUrl: entry.data.blogUrl ?? null,
-  blogTitle: entry.data.blogTitle ?? null,
-  blogLabel: entry.data.blogLabel ?? null,
-  tags: entry.data.tags,
-}));
-
-const githubRepos = await getGitHubRepoProjects(
-  projectEntries.map((entry) => entry.data.repoUrl)
-);
-
-const projects = [
-  ...curatedProjects,
-  ...githubRepos.map((repo) => ({
-    id: repo.id,
-    cliFile: `${repo.id.replace(/^gh-/, '').replace(/[^a-z0-9]+/g, '_')}.md`,
-    title: repo.title,
-    summary: repo.summary,
-    highlights: [],
-    body: repo.summary,
-    category: repo.category,
-    year: repo.year,
-    repoUrl: repo.repoUrl,
-    liveUrl: repo.liveUrl ?? null,
-    blogUrl: null,
-    blogTitle: null,
-    blogLabel: null,
-    tags: repo.tags,
-  })),
-];
-
-const blogPosts = await getBlogPosts();
-
-const terminalData = {
-  profile: {
-    name: SITE.name,
-    handle: SITE.githubHandle,
-    role: SITE.role,
-    location: SITE.location,
-    shortBio: SITE.shortBio,
-    githubUrl: SITE.githubUrl,
-    linkedinUrl: SITE.linkedinUrl,
-    blogUrl: SITE.blogUrl,
-    resumeUrl: '/resume.pdf',
-    educationSummary:
-      'BSc in Mathematical & Computer Sciences (Double Major, First Class Honours, CGPA 4.83), NTU (2022–2026) · CCDS Dean’s List · Exchange at The University of Edinburgh (School of Informatics, Sep–Dec 2024)',
-    siliconHighlight: '2x2 INT4 Systolic Array ASIC (Tiny Tapeout GF 26f, 180 nm)',
-    interests: 'Paper Rex (#WGAMING), Ado, Zenless Zone Zero (ZZZ)',
-  },
-  experience: SITE.experience,
-  education: SITE.educationItems,
-  contact: SITE.contactLinks,
-  projects,
-  blogPosts,
-};
-
-const serializedTerminalData = JSON.stringify(terminalData).replace(/</g, '\\u003c');
-
 const quickCommands = [
   'help',
   'neofetch',
@@ -284,13 +193,6 @@ const quickCommands = [
   </kbd>
 </button>
 
-<script
-  type="application/json"
-  id="terminal-fs-data"
-  is:inline
-  set:html={serializedTerminalData}
-></script>
-
 <script>
   import type { TerminalHandle } from '../scripts/terminal/engine';
   import type { TerminalData, TerminalElements } from '../scripts/terminal/types';
@@ -301,9 +203,8 @@ const quickCommands = [
     const output = document.getElementById('terminal-output');
     const form = document.getElementById('terminal-form') as HTMLFormElement | null;
     const input = document.getElementById('terminal-input') as HTMLInputElement | null;
-    const fsScript = document.getElementById('terminal-fs-data');
     const achBadge = document.getElementById('terminal-ach-badge');
-    if (!panel || !toggle || !output || !form || !input || !fsScript) return;
+    if (!panel || !toggle || !output || !form || !input) return;
     if (panel.dataset.bootstrap === 'true') return;
     panel.dataset.bootstrap = 'true';
 
@@ -375,8 +276,12 @@ const quickCommands = [
       if (enginePromise) return enginePromise;
       enginePromise = (async () => {
         try {
-          const data = JSON.parse(fsScript.textContent || '{}') as TerminalData;
-          const { initTerminal } = await import('../scripts/terminal/engine');
+          const [res, { initTerminal }] = await Promise.all([
+            fetch('/terminal-data.json'),
+            import('../scripts/terminal/engine'),
+          ]);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = (await res.json()) as TerminalData;
           return initTerminal(getElements(), data);
         } catch {
           enginePromise = null;

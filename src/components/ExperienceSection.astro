@@ -61,8 +61,10 @@ const getEduArtClass = (institution: string, idx: number): string => {
                 <img
                   src="/logos/amd.svg"
                   alt="AMD logo"
+                  height="24"
                   class="logo-amd h-6 w-auto"
                   loading="lazy"
+                  decoding="async"
                 />
               ) : isIStaging ? (
                 <span class="logo-lockup text-xl font-bold tracking-tight text-zinc-100">
@@ -143,16 +145,20 @@ const getEduArtClass = (institution: string, idx: number): string => {
                 <img
                   src="/logos/ntu.svg"
                   alt="Nanyang Technological University logo"
+                  height="44"
                   class="h-11 w-auto drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
                   loading="lazy"
+                  decoding="async"
                 />
               ) : isEdinburgh ? (
                 <div class="flex items-center gap-2.5">
                   <img
                     src="/logos/edinburgh.svg"
                     alt="University of Edinburgh coat of arms"
+                    height="44"
                     class="h-11 w-auto drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]"
                     loading="lazy"
+                    decoding="async"
                   />
                   <span class="hidden text-left font-serif text-xs font-semibold leading-tight tracking-wide text-zinc-100 sm:inline">
                     The University<br />of Edinburgh
