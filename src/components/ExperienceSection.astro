@@ -29,6 +29,20 @@ const getEduArtClass = (institution: string, idx: number): string => {
     </h2>
   </div>
 
+  <div class="mb-6 hidden items-baseline justify-between lg:flex">
+    <h2 class="text-lg font-semibold tracking-tight text-zinc-100">
+      Experience
+    </h2>
+    <a
+      href="/resume.pdf"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-xs font-medium text-[var(--site-accent-soft)] transition-colors hover:text-[var(--site-accent)]"
+    >
+      View Full R&eacute;sum&eacute; &#8599;
+    </a>
+  </div>
+
   <ol class="space-y-4">
     {experience.map((item, idx) => {
       const isAmd = item.company.toLowerCase().includes('amd');
@@ -47,7 +61,7 @@ const getEduArtClass = (institution: string, idx: number): string => {
                 <img
                   src="/logos/amd.svg"
                   alt="AMD logo"
-                  class="logo-lockup h-6 w-auto invert"
+                  class="logo-amd h-6 w-auto"
                   loading="lazy"
                 />
               ) : isIStaging ? (

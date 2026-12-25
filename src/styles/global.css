@@ -1398,3 +1398,8 @@ summary:focus-visible {
   opacity: 0.92;
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
 }
+
+.logo-amd {
+  opacity: 0.94;
+  filter: brightness(0) invert(1) drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
+}

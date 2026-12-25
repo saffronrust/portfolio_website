@@ -6,10 +6,10 @@ import ProjectCard from '../components/ProjectCard.astro';
 import WritingSection from '../components/WritingSection.astro';
 import { SITE } from '../data/site';
 
-const projects = (await getCollection('projects'))
-  .filter((project) => project.data.featured)
-  .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 3);
+const allProjects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const projects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 
 const sectionLinks = [
   { id: 'about', label: 'About' },
@@ -20,8 +20,8 @@ const sectionLinks = [
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description}>
-  <div class="lg:flex lg:justify-between lg:gap-4">
-    <header class="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[48%] lg:flex-col lg:justify-between lg:py-24">
+  <div class="lg:flex lg:justify-between lg:gap-12">
+    <header class="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[36%] lg:flex-col lg:justify-between lg:py-20">
       <div>
         <h1 class="hero-stagger text-4xl font-bold tracking-tight text-zinc-100 sm:text-5xl" style="--stagger-i: 0;">
           <a href="/" class="transition-colors hover:text-red-400">
@@ -145,7 +145,7 @@ const sectionLinks = [
       </ul>
     </header>
 
-    <main id="main-content" class="pt-12 lg:w-[52%] lg:py-24">
+    <main id="main-content" class="pt-12 lg:w-[62%] lg:py-20">
       <nav
         aria-label="Mobile quick section links"
         class="mb-8 flex items-center gap-2 overflow-x-auto pb-1 lg:hidden"
@@ -202,6 +202,18 @@ const sectionLinks = [
           <h2 class="text-sm font-bold uppercase tracking-widest text-zinc-100">
             Projects
           </h2>
+        </div>
+
+        <div class="mb-6 hidden items-baseline justify-between lg:flex">
+          <h2 class="text-lg font-semibold tracking-tight text-zinc-100">
+            Recent Projects
+          </h2>
+          <a
+            href="/projects"
+            class="text-xs font-medium text-[var(--site-accent-soft)] transition-colors hover:text-[var(--site-accent)]"
+          >
+            View Full Archive ({allProjects.length}) &rarr;
+          </a>
         </div>
 
         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
