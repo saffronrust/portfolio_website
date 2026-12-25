@@ -1,3 +1,7 @@
+/**
+ * Shared TypeScript interfaces for the lazy-loaded BIOS CLI terminal,
+ * `/terminal-data.json` payload, themes, and achievement metadata.
+ */
 import type { BlogPost, ContactLink, EducationItem, ExperienceItem } from '../../data/site';
 
 export type ThemeName = 'red' | 'gold' | 'ado' | 'zzz' | 'prx';

@@ -1,4 +1,11 @@
 ---
+/**
+ * Floating BIOS CLI terminal markup and lightweight bootstrapper.
+ * Hydrates theme/achievement badge immediately with zero flash, then lazily
+ * fetches `/terminal-data.json` and imports `src/scripts/terminal/engine.ts`
+ * in parallel on first open, shortcut (`Ctrl+K`, `/`, `` Ctrl+` ``), or
+ * `[data-open-terminal]` trigger. Also tracks non-terminal achievements.
+ */
 const quickCommands = [
   'help',
   'neofetch',

@@ -1,3 +1,8 @@
+/**
+ * Global design tokens, 5 site/terminal theme presets (`red`, `gold`, `ado`, `zzz`, `prx`),
+ * OpenAI hybrid card & mesh artwork styles, terminal/achievement animations,
+ * engineering prose typography, wafer map styling, and `@media print` rules.
+ */
 @import "tailwindcss";
 
 @theme {

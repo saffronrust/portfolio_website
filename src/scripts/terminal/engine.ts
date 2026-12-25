@@ -1,3 +1,8 @@
+/**
+ * Interactive BIOS CLI runtime lazy-loaded on first terminal open.
+ * Manages POST boot sequence, persistent command history, drag/resize/maximize,
+ * mobile `visualViewport` keyboard clamping, route-synced `cwd`, and live theme sync.
+ */
 import { createAchievementManager, createSoundController } from './achievements';
 import { createCommandHandlers } from './commands';
 import { applySiteTheme, clearTriedThemes, loadSavedTheme, loadTriedThemes, persistTriedThemes, THEME_NAMES } from './themes';

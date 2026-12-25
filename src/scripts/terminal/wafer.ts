@@ -1,3 +1,8 @@
+/**
+ * On-demand interactive 11×11 silicon wafer yield map rendered inside the terminal
+ * via `wafer`. Supports toggling die bins, live yield recalculation, and unlocking
+ * `yield_eng`, `wafer_tweaker`, `golden_wafer` (100%), and `brick_layer` (0%).
+ */
 import type { TerminalUI } from './types';
 
 const BIN_LABELS: Record<number, string> = {

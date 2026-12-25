@@ -1,3 +1,7 @@
+/**
+ * Command handlers, Levenshtein typo suggestions, Tab autocomplete candidates,
+ * easter eggs, and the crisp inline SVG AMD logo used by `neofetch`.
+ */
 import type { AchievementManager } from './achievements';
 import type { SoundController } from './achievements';
 import { applySiteTheme, isThemeName, THEME_NAMES, THEMES } from './themes';

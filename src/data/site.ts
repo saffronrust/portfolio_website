@@ -1,3 +1,7 @@
+/**
+ * Central static profile, experience, education, contact, and fallback blog data
+ * shared across page templates and the `/terminal-data.json` endpoint.
+ */
 export interface ContactLink {
   label: string;
   handle: string;

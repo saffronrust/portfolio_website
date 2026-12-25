@@ -1,3 +1,7 @@
+/**
+ * Terminal and global site theme presets (`red`, `gold`, `ado`, `zzz`, `prx`),
+ * `localStorage` persistence, and tried-theme tracking for `Rainbow Chaser`.
+ */
 import type { ThemeName } from './types';
 
 export const STORAGE_KEY = 'zjl-site-theme';

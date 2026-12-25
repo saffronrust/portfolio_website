@@ -1,3 +1,9 @@
+/**
+ * Terminal achievement registry, synthesized Web Audio chiptune controller,
+ * and tiered unlock FX (`milestone`, `grand`, and sequential `platinum`).
+ * Progress persists in `localStorage`; optional achievements (e.g. `lost_in_memory`)
+ * are excluded from the required `x/20` count and Platinum trigger.
+ */
 import type { AchievementMeta, AchievementTier, TerminalUI } from './types';
 
 export const ACH_KEY = 'zjl-terminal-achievements';
