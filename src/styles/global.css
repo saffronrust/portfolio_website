@@ -17,13 +17,20 @@
     --spotlight-x: 50%;
     --spotlight-y: 18%;
     --site-bg: #050506;
-    --site-surface: #0a0a0d;
+    --site-surface: #0c0c0f;
     --site-surface-alt: #0d0d11;
+    --site-surface-elevated: #141418;
+    --site-hairline: rgba(255, 255, 255, 0.09);
+    --site-hairline-hover: rgba(239, 68, 68, 0.38);
     --site-accent: #ef4444;
     --site-accent-soft: #fca5a5;
     --site-accent-bg: rgba(239, 68, 68, 0.14);
     --site-accent-border: rgba(239, 68, 68, 0.35);
     --site-spotlight: rgba(239, 68, 68, 0.09);
+    --art-1: #ef4444;
+    --art-2: #991b1b;
+    --art-3: #fb923c;
+    --art-4: #8a3a6f;
     --color-zinc-500: #a1a1aa;
   }
 
@@ -52,11 +59,18 @@ html[data-site-theme="crt"] {
   --site-bg: #040c06;
   --site-surface: #07140a;
   --site-surface-alt: #091c0d;
+  --site-surface-elevated: #0b2110;
+  --site-hairline: rgba(51, 255, 102, 0.16);
+  --site-hairline-hover: rgba(51, 255, 102, 0.5);
   --site-accent: #33ff66;
   --site-accent-soft: #99ffb3;
   --site-accent-bg: rgba(51, 255, 102, 0.12);
   --site-accent-border: rgba(51, 255, 102, 0.42);
   --site-spotlight: rgba(51, 255, 102, 0.11);
+  --art-1: #33ff66;
+  --art-2: #15803d;
+  --art-3: #2dd4bf;
+  --art-4: #4ade80;
   --color-red-100: #d1fae5;
   --color-red-200: #a7f3d0;
   --color-red-300: #6ee7b7;
@@ -88,11 +102,18 @@ html[data-site-theme="ado"] {
   --site-bg: #141325;
   --site-surface: #171d3e;
   --site-surface-alt: #1f254a;
+  --site-surface-elevated: #232a52;
+  --site-hairline: rgba(189, 190, 211, 0.16);
+  --site-hairline-hover: rgba(145, 193, 231, 0.5);
   --site-accent: #91c1e7;
   --site-accent-soft: #caf6fe;
   --site-accent-bg: rgba(145, 193, 231, 0.14);
   --site-accent-border: rgba(145, 193, 231, 0.45);
   --site-spotlight: rgba(145, 193, 231, 0.13);
+  --art-1: #91c1e7;
+  --art-2: #3c3f56;
+  --art-3: #caf6fe;
+  --art-4: #8f778f;
   --color-red-100: #f5eff0;
   --color-red-200: #caf6fe;
   --color-red-300: #caf6fe;
@@ -113,11 +134,18 @@ html[data-site-theme="zzz"] {
   --site-bg: #050505;
   --site-surface: #0b0805;
   --site-surface-alt: #120d08;
+  --site-surface-elevated: #17110b;
+  --site-hairline: rgba(246, 139, 47, 0.16);
+  --site-hairline-hover: rgba(246, 139, 47, 0.52);
   --site-accent: #f68b2f;
   --site-accent-soft: #ffffff;
   --site-accent-bg: rgba(246, 139, 47, 0.15);
   --site-accent-border: rgba(246, 139, 47, 0.5);
   --site-spotlight: rgba(246, 139, 47, 0.13);
+  --art-1: #f68b2f;
+  --art-2: #9a3412;
+  --art-3: #fbbf24;
+  --art-4: #ea580c;
   --color-red-100: #fff7ed;
   --color-red-200: #fed7aa;
   --color-red-300: #fdba74;
@@ -130,11 +158,18 @@ html[data-site-theme="prx"] {
   --site-bg: #09040f;
   --site-surface: #120721;
   --site-surface-alt: #190a2d;
+  --site-surface-elevated: #1d0c35;
+  --site-hairline: rgba(232, 121, 249, 0.16);
+  --site-hairline-hover: rgba(232, 121, 249, 0.48);
   --site-accent: #e879f9;
   --site-accent-soft: #f5d0fe;
   --site-accent-bg: rgba(232, 121, 249, 0.14);
   --site-accent-border: rgba(232, 121, 249, 0.42);
   --site-spotlight: rgba(232, 121, 249, 0.11);
+  --art-1: #e879f9;
+  --art-2: #7e22ce;
+  --art-3: #38bdf8;
+  --art-4: #ec4899;
   --color-red-100: #fae8ff;
   --color-red-200: #f5d0fe;
   --color-red-300: #f0abfc;
@@ -1267,4 +1302,91 @@ summary:focus-visible {
   border-color: var(--site-accent, #ef4444);
   background-color: var(--site-accent-bg, rgba(239, 68, 68, 0.14));
   color: var(--site-accent-soft, #fca5a5);
+}
+
+/* --- Hybrid OpenAI Editorial Cards & Theme-Reactive Artwork --- */
+.card-openai {
+  border-radius: 6px;
+  border: 1px solid var(--site-hairline);
+  background-color: var(--site-surface);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.card-openai:hover {
+  border-color: var(--site-hairline-hover);
+  background-color: var(--site-surface-elevated);
+}
+
+.card-cloud {
+  border-radius: 6px;
+  border: 1px solid var(--site-hairline);
+  background-color: var(--site-surface);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.card-cloud:hover {
+  border-color: var(--site-hairline-hover);
+}
+
+.art-silicon {
+  background:
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--art-1) 52%, transparent) 0%, transparent 48%),
+    radial-gradient(circle at 80% 78%, color-mix(in srgb, var(--art-2) 62%, transparent) 0%, transparent 55%),
+    radial-gradient(circle at 75% 20%, color-mix(in srgb, var(--art-3) 26%, transparent) 0%, transparent 45%),
+    var(--site-surface);
+}
+
+.art-daybreak {
+  background:
+    radial-gradient(circle at 25% 28%, color-mix(in srgb, var(--art-4) 48%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 80% 72%, color-mix(in srgb, var(--art-1) 36%, transparent) 0%, transparent 58%),
+    var(--site-surface);
+}
+
+.art-alpha {
+  background:
+    radial-gradient(circle at 20% 75%, color-mix(in srgb, var(--art-3) 36%, transparent) 0%, transparent 54%),
+    radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--art-1) 32%, transparent) 0%, transparent 50%),
+    var(--site-surface);
+}
+
+.art-verity {
+  background:
+    radial-gradient(circle at 22% 22%, color-mix(in srgb, var(--art-1) 36%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 78% 76%, color-mix(in srgb, var(--art-2) 38%, transparent) 0%, transparent 56%),
+    var(--site-surface);
+}
+
+.art-post-1 {
+  background:
+    radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--art-3) 40%, transparent) 0%, transparent 56%),
+    radial-gradient(circle at 75% 75%, color-mix(in srgb, var(--art-1) 30%, transparent) 0%, transparent 55%),
+    var(--site-surface);
+}
+
+.art-post-2 {
+  background:
+    radial-gradient(circle at 70% 25%, color-mix(in srgb, var(--art-1) 48%, transparent) 0%, transparent 56%),
+    radial-gradient(circle at 25% 75%, color-mix(in srgb, var(--art-2) 52%, transparent) 0%, transparent 56%),
+    var(--site-surface);
+}
+
+.art-post-3 {
+  background:
+    radial-gradient(circle at 50% 25%, color-mix(in srgb, var(--art-4) 48%, transparent) 0%, transparent 60%),
+    radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--art-1) 24%, transparent) 0%, transparent 52%),
+    var(--site-surface);
+}
+
+.art-post-4 {
+  background:
+    radial-gradient(circle at 25% 25%, color-mix(in srgb, var(--art-1) 35%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 78% 78%, color-mix(in srgb, var(--art-3) 26%, transparent) 0%, transparent 55%),
+    var(--site-surface);
+}
+
+.logo-lockup {
+  color: #f4f4f5;
+  opacity: 0.92;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.45));
 }

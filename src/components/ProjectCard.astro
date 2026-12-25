@@ -4,103 +4,214 @@ import type { CollectionEntry } from 'astro:content';
 interface Props {
   project: CollectionEntry<'projects'>;
   index?: number;
+  spotlight?: boolean;
 }
 
-const { project, index } = Astro.props;
+const { project, index, spotlight = false } = Astro.props;
 const detailHref = `/projects/${project.id}`;
 const indexLabel = typeof index === 'number' ? String(index + 1).padStart(2, '0') : '00';
+
+const slug = project.id.toLowerCase();
+const category = project.data.category.toLowerCase();
+
+const hashString = (value: string): number => {
+  let hash = 0;
+  for (let i = 0; i < value.length; i++) {
+    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+};
+
+const artClasses = ['art-silicon', 'art-daybreak', 'art-alpha', 'art-verity'];
+const artClass = slug.includes('systolic')
+  ? 'art-silicon'
+  : slug.includes('daybreak')
+    ? 'art-daybreak'
+    : slug.includes('alpha')
+      ? 'art-alpha'
+      : slug.includes('verity')
+        ? 'art-verity'
+        : artClasses[hashString(slug) % artClasses.length];
+
+const iconType: 'silicon' | 'daybreak' | 'alpha' | 'verity' | 'default' =
+  slug.includes('systolic') || category.includes('silicon') || category.includes('fpga')
+    ? 'silicon'
+    : slug.includes('daybreak') || category.includes('ml') || category.includes('defense')
+      ? 'daybreak'
+      : slug.includes('alpha') || category.includes('game') || category.includes('ai')
+        ? 'alpha'
+        : slug.includes('verity') || category.includes('web')
+          ? 'verity'
+          : 'default';
+
+const badgeLabel = slug.includes('systolic')
+  ? 'Tiny Tapeout · GF180nm'
+  : slug.includes('daybreak')
+    ? 'Final Year Project'
+    : slug.includes('alpha')
+      ? 'MCTS + RL'
+      : project.data.category;
 ---
 
-<li class="reveal-on-scroll mb-12 last:mb-0">
-  <div class="group relative grid gap-4 pb-1 transition-all sm:grid-cols-8 sm:gap-8 md:gap-4 lg:hover:!opacity-100 lg:group-hover/list:opacity-50">
-    <div
-      aria-hidden="true"
-      class="card-glow absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-zinc-900/65 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(248,113,113,0.14)] lg:group-hover:drop-shadow-lg"
-    ></div>
+<article
+  class={`reveal-on-scroll card-openai group relative flex flex-col overflow-hidden ${spotlight ? 'sm:col-span-2' : ''}`}
+>
+  <div
+    class={`${artClass} flex items-center justify-between ${spotlight ? 'h-48 px-6' : 'h-32 px-5'}`}
+  >
+    <span
+      class={`rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[11px] text-zinc-200 backdrop-blur-sm ${spotlight ? 'self-end mb-4 px-3 py-1' : 'self-end mb-3'}`}
+    >
+      {badgeLabel}
+    </span>
 
-    <div class="z-10 sm:order-1 sm:col-span-2">
-      <div class="flex flex-col justify-between rounded border border-white/10 bg-[var(--site-surface)] px-3 py-2.5 transition group-hover:border-red-500/45">
-        <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
-          <span class="text-red-400">{indexLabel}</span>
-          <span class="text-zinc-500">{project.data.year}</span>
-        </div>
-        <p class="mt-2 font-mono text-[11px] leading-snug text-zinc-300">
-          {project.data.category}
-        </p>
-      </div>
-    </div>
+    {iconType === 'silicon' && (
+      <svg
+        viewBox="0 0 112 112"
+        class={spotlight ? 'h-28 w-28 opacity-95' : 'h-16 w-16 opacity-95'}
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="20" y="20" width="72" height="72" rx="10" stroke="var(--site-accent)" stroke-width="2" fill="rgba(5,5,6,0.55)" />
+        <rect x="31" y="31" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
+        <rect x="60" y="31" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
+        <rect x="31" y="60" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
+        <rect x="60" y="60" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
+        <line x1="38" y1="8" x2="38" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
+        <line x1="56" y1="8" x2="56" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
+        <line x1="74" y1="8" x2="74" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
+        <line x1="38" y1="92" x2="38" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
+        <line x1="56" y1="92" x2="56" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
+        <line x1="74" y1="92" x2="74" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
+      </svg>
+    )}
 
-    <div class="z-10 sm:order-2 sm:col-span-6">
-      <h3 class="font-medium leading-snug text-zinc-200">
-        <a
-          href={detailHref}
-          class="group/link inline-flex items-baseline text-base font-medium leading-tight text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
-        >
-          <span class="absolute -inset-x-4 -inset-y-2.5 hidden rounded md:-inset-x-6 md:-inset-y-4 lg:block"></span>
-          <span transition:name={`project-title-${project.id}`}>
-            {project.data.title}
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              class="ml-1 inline-block h-4 w-4 shrink-0 translate-y-px transition-transform group-hover/link:-translate-y-1 group-hover/link:translate-x-1 group-focus-visible/link:-translate-y-1 group-focus-visible/link:translate-x-1 motion-reduce:transition-none"
-              aria-hidden="true"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M5.22 14.78a.75.75 0 001.06 0l7.22-7.22v5.69a.75.75 0 001.5 0v-7.5a.75.75 0 00-.75-.75h-7.5a.75.75 0 000 1.5h5.69l-7.22 7.22a.75.75 0 000 1.06z"
-                clip-rule="evenodd"
-              />
-            </svg>
+    {iconType === 'daybreak' && (
+      <svg
+        viewBox="0 0 84 64"
+        class={spotlight ? 'h-24 w-28 opacity-95' : 'h-16 w-20 opacity-95'}
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="6" y="8" width="72" height="48" rx="6" stroke="rgba(255,255,255,0.6)" stroke-width="1.6" fill="rgba(5,5,6,0.48)" />
+        <path d="M14 40 Q26 16, 38 38 T62 24 T70 36" stroke="var(--site-accent-soft)" stroke-width="1.8" stroke-dasharray="3 2" />
+        <line x1="42" y1="8" x2="42" y2="56" stroke="var(--site-accent)" stroke-width="1.6" />
+        <circle cx="58" cy="24" r="3.2" fill="var(--site-accent)" />
+      </svg>
+    )}
+
+    {iconType === 'alpha' && (
+      <svg
+        viewBox="0 0 72 72"
+        class={spotlight ? 'h-24 w-24 opacity-95' : 'h-16 w-16 opacity-95'}
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="8" y="8" width="56" height="56" rx="4" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="rgba(5,5,6,0.48)" />
+        <line x1="26" y1="8" x2="26" y2="64" stroke="rgba(255,255,255,0.25)" />
+        <line x1="46" y1="8" x2="46" y2="64" stroke="rgba(255,255,255,0.25)" />
+        <line x1="8" y1="26" x2="64" y2="26" stroke="rgba(255,255,255,0.25)" />
+        <line x1="8" y1="46" x2="64" y2="46" stroke="rgba(255,255,255,0.25)" />
+        <circle cx="17" cy="36" r="4.2" fill="var(--site-accent)" />
+        <circle cx="36" cy="17" r="4.2" fill="var(--site-accent-soft)" />
+        <circle cx="55" cy="55" r="4.2" fill="#f4f4f5" />
+      </svg>
+    )}
+
+    {iconType === 'verity' && (
+      <svg
+        viewBox="0 0 80 64"
+        class={spotlight ? 'h-20 w-24 opacity-95' : 'h-14 w-16 opacity-95'}
+        fill="none"
+        stroke="rgba(255,255,255,0.8)"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <circle cx="18" cy="32" r="10" />
+        <rect x="33" y="22" width="18" height="20" stroke="var(--site-accent-soft)" />
+        <polygon points="65,22 75,42 55,42" stroke="var(--site-accent)" />
+      </svg>
+    )}
+
+    {iconType === 'default' && (
+      <svg
+        viewBox="0 0 72 72"
+        class={spotlight ? 'h-24 w-24 opacity-95' : 'h-16 w-16 opacity-95'}
+        fill="none"
+        aria-hidden="true"
+      >
+        <polygon points="36,10 60,24 60,48 36,62 12,48 12,24" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" fill="rgba(5,5,6,0.45)" />
+        <polygon points="36,22 49,29 49,43 36,50 23,43 23,29" stroke="var(--site-accent)" stroke-width="1.6" />
+        <circle cx="36" cy="36" r="4" fill="var(--site-accent-soft)" />
+      </svg>
+    )}
+  </div>
+
+  <div class={`flex flex-1 flex-col ${spotlight ? 'p-6' : 'p-5'}`}>
+    <p class="font-mono text-xs text-[var(--site-accent-soft)]">
+      {indexLabel} &middot; {project.data.category} &middot; {project.data.year}
+    </p>
+
+    <h3 class={`mt-1.5 font-semibold tracking-tight text-zinc-100 ${spotlight ? 'text-xl' : 'text-base'}`}>
+      <a
+        href={detailHref}
+        class="group/link transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
+      >
+        <span transition:name={`project-title-${project.id}`}>
+          {project.data.title}
+        </span>
+      </a>
+    </h3>
+
+    <p class="mt-2 text-sm leading-relaxed text-zinc-400">
+      {project.data.summary}
+    </p>
+
+    <div class="mt-auto pt-4">
+      <div class="flex flex-wrap gap-1.5" aria-label="Technologies used">
+        {project.data.tags.slice(0, spotlight ? 5 : 3).map((tag) => (
+          <span class="rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--site-accent-soft)]">
+            {tag}
           </span>
-        </a>
-      </h3>
+        ))}
+      </div>
 
-      <p class="mt-2 text-sm leading-normal text-zinc-400">
-        {project.data.summary}
-      </p>
-
-      <div class="relative z-10 mt-3 flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-300">
+      <div class="mt-3.5 flex flex-wrap items-center gap-4 border-t border-[var(--site-hairline)] pt-3 text-xs font-medium text-zinc-300">
         <a
           href={project.data.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="group/ext inline-flex items-center gap-1 transition-colors hover:text-red-400 focus-visible:text-red-400"
+          class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
         >
-          <span>GitHub</span>
-          <span aria-hidden="true" class="text-[11px] text-zinc-500 transition-transform group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none">&#8599;</span>
+          GitHub &#8599;
         </a>
         {project.data.liveUrl && (
           <a
             href={project.data.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="group/ext inline-flex items-center gap-1 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
           >
-            <span>Live App</span>
-            <span aria-hidden="true" class="text-[11px] text-zinc-500 transition-transform group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none">&#8599;</span>
+            Live App &#8599;
           </a>
         )}
+        <a
+          href={detailHref}
+          class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
+        >
+          Write-up &rarr;
+        </a>
         {project.data.blogUrl && (
           <a
             href={project.data.blogUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="group/ext inline-flex items-center gap-1 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
           >
-            <span>{project.data.blogLabel ?? 'Read Post'}</span>
-            <span aria-hidden="true" class="text-[11px] text-zinc-500 transition-transform group-hover/ext:-translate-y-0.5 group-hover/ext:translate-x-0.5 motion-reduce:transition-none">&#8599;</span>
+            {project.data.blogTitle ? `${project.data.blogTitle} (Blog)` : (project.data.blogLabel ?? 'Read Post')} &#8599;
           </a>
         )}
       </div>
-
-      <ul class="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies used">
-        {project.data.tags.slice(0, 5).map((tag) => (
-          <li class="flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-medium leading-5 text-red-300">
-            {tag}
-          </li>
-        ))}
-      </ul>
     </div>
   </div>
-</li>
+</article>
