@@ -505,13 +505,8 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
   // Mobile keyboard-safe viewport clamp
   const syncCwdFromRoute = () => {
     const path = window.location.pathname.replace(/\/+$/, '') || '/';
-    if (path.startsWith('/projects')) {
-      setCwd('projects');
-    } else if (path === '/contact') {
-      setCwd('~');
-    } else {
-      setCwd('~');
-    }
+    cwd = path.startsWith('/projects') ? '~/projects' : '~';
+    updateCwdUI();
   };
   syncCwdFromRoute();
 
