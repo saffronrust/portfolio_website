@@ -1,3 +1,8 @@
+/**
+ * Static JSON endpoint consumed lazily by `TerminalWidget.astro` on first open.
+ * Emitting this once instead of inlining it into every HTML page saves ~25 KB per route
+ * and lets browsers cache the terminal filesystem payload across navigations.
+ */
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { SITE } from '../data/site';

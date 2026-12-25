@@ -36,6 +36,11 @@ const longDateFormatter = new Intl.DateTimeFormat('en-US', {
 
 let cachedPosts: Promise<BlogPost[]> | null = null;
 
+/**
+ * Fetches and caches posts from `SITE.blogRssUrl` once per build, computing
+ * approximate reading times (~200 wpm) and falling back to `SITE.fallbackPosts`
+ * on timeout, network failure, or non-OK response.
+ */
 export const getBlogPosts = async (limit?: number): Promise<BlogPost[]> => {
   if (!cachedPosts) {
     cachedPosts = (async () => {

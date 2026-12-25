@@ -17,6 +17,7 @@ export interface ProjectVisual {
   badge: string;
 }
 
+/** Deterministic 32-bit FNV-like string hash used to pick consistent fallback art. */
 export const hashString = (value: string): number => {
   let hash = 0;
   for (let i = 0; i < value.length; i++) {
@@ -25,6 +26,12 @@ export const hashString = (value: string): number => {
   return hash;
 };
 
+/**
+ * Resolves the mesh gradient class, SVG icon key, and banner badge for a project.
+ * `variant: 'card'` keeps the 2x2 die schematic on the homepage spotlight card,
+ * while `'archive'` and `'hero'` swap it with the chip icon for visual variety.
+ * Unmapped slugs fall back deterministically by hashing the slug.
+ */
 export function getProjectVisual(
   slug: string,
   category: string,

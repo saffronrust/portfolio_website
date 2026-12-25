@@ -92,6 +92,15 @@ const fetchPublicRepos = async (): Promise<RawGitHubRepo[]> => {
   return cachedRepos;
 };
 
+/**
+ * Discovers public GitHub repositories for the project archive and terminal CLI
+ * once per build. Excludes forks, archived/private repos, entries in `IGNORED_REPOS`,
+ * repos without a description, and any URL present in `excludeRepoUrls` so curated
+ * Content Collection write-ups always take priority.
+ *
+ * Set `GITHUB_TOKEN` in the build environment to raise GitHub API rate limits.
+ * Falls back to `[]` if the API is unavailable so builds never fail.
+ */
 export const getGitHubRepoProjects = async (
   excludeRepoUrls: string[] = []
 ): Promise<GitHubRepoProject[]> => {

@@ -1,4 +1,9 @@
 ---
+/**
+ * Displays the top 3 recent posts from `saffronrust.blog/rss/` as theme-reactive
+ * square cards, cross-linking back to matching project write-ups when a project
+ * entry sets `blogUrl` to that post.
+ */
 import { getCollection } from 'astro:content';
 import { SITE } from '../data/site';
 import { getBlogPosts } from '../data/blog';

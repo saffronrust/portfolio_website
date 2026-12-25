@@ -1,3 +1,7 @@
+/**
+ * Fetches a URL with an AbortController timeout so build-time requests
+ * (RSS feeds, GitHub API) never hang static site generation.
+ */
 export async function fetchWithTimeout(
   url: string,
   init: RequestInit = {},

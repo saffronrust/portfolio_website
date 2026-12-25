@@ -1,4 +1,9 @@
 ---
+/**
+ * Compact 5-dot theme selector synced with `localStorage`, browser `theme-color`,
+ * SVG favicon, and the terminal widget via the `zjl:theme-changed` window event
+ * (so unlocking `Rainbow Chaser` works even when themes are changed outside the CLI).
+ */
 const presets = [
   { id: 'red', label: 'Crimson (default)', color: '#ef4444' },
   { id: 'gold', label: 'Gold & Black', color: '#eab308' },

@@ -1,4 +1,10 @@
 ---
+/**
+ * Single source of truth for theme-reactive project SVG icons used by
+ * `ProjectCard`, `/projects`, `/projects/[slug]`, and `WritingSection`.
+ * All accent fills/strokes use `--site-accent` / `--site-accent-soft`
+ * so icons adapt dynamically across all 5 global themes.
+ */
 import type { ProjectIcon } from '../data/projectVisuals';
 
 interface Props {
