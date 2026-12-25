@@ -1385,6 +1385,14 @@ summary:focus-visible {
     var(--site-surface);
 }
 
+.art-404 {
+  background:
+    radial-gradient(circle at 18% 25%, color-mix(in srgb, var(--art-1) 46%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--art-2) 56%, transparent) 0%, transparent 56%),
+    radial-gradient(circle at 75% 18%, color-mix(in srgb, var(--art-4) 30%, transparent) 0%, transparent 48%),
+    var(--site-surface);
+}
+
 .logo-lockup {
   color: #f4f4f5;
   opacity: 0.92;
