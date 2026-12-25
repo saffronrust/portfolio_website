@@ -3,12 +3,44 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../../components/BackLink.astro';
 import { SITE } from '../../data/site';
+import { getGitHubRepoProjects } from '../../data/github';
 
-const projects = (await getCollection('projects')).sort(
+const curatedProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
 
-const categorySet = new Set(projects.map((p) => p.data.category));
+const githubRepos = await getGitHubRepoProjects(
+  curatedProjects.map((p) => p.data.repoUrl)
+);
+
+const archiveItems = [
+  ...curatedProjects.map((p) => ({
+    kind: 'curated' as const,
+    year: p.data.year,
+    title: p.data.title,
+    href: `/projects/${p.id}`,
+    external: false,
+    category: p.data.category,
+    summary: p.data.summary,
+    tags: p.data.tags.slice(0, 4),
+    repoUrl: p.data.repoUrl,
+    liveUrl: p.data.liveUrl,
+  })),
+  ...githubRepos.map((repo) => ({
+    kind: 'github' as const,
+    year: repo.year,
+    title: repo.title,
+    href: repo.repoUrl,
+    external: true,
+    category: repo.category,
+    summary: repo.summary,
+    tags: repo.tags,
+    repoUrl: repo.repoUrl,
+    liveUrl: repo.liveUrl,
+  })),
+];
+
+const categorySet = new Set(archiveItems.map((p) => p.category));
 const filterCategories = ['All', ...Array.from(categorySet)];
 ---
 
@@ -54,7 +86,7 @@ const filterCategories = ['All', ...Array.from(categorySet)];
           class="w-full rounded-md border border-zinc-800 bg-[var(--site-surface)] px-3 py-1.5 font-mono text-xs text-zinc-200 placeholder:text-zinc-500 transition-colors focus:border-red-500/60 focus:outline-none sm:w-56"
         />
         <span id="project-filter-count" class="shrink-0 font-mono text-[11px] text-zinc-400">
-          {projects.length}/{projects.length}
+          {archiveItems.length}/{archiveItems.length}
         </span>
       </div>
     </div>
@@ -70,48 +102,57 @@ const filterCategories = ['All', ...Array.from(categorySet)];
         </tr>
       </thead>
       <tbody>
-        {projects.map((project) => (
+        {archiveItems.map((project) => (
           <tr
             class="project-archive-row border-b border-white/10 last:border-none"
-            data-category={project.data.category}
-            data-search={`${project.data.title} ${project.data.category} ${project.data.year} ${project.data.tags.join(' ')} ${project.data.summary}`.toLowerCase()}
+            data-category={project.category}
+            data-search={`${project.title} ${project.category} ${project.year} ${project.tags.join(' ')} ${project.summary}`.toLowerCase()}
           >
             <td class="whitespace-nowrap py-4 pr-4 align-top font-mono text-xs text-zinc-400 sm:pr-8 sm:text-sm">
-              {project.data.year}
+              {project.year}
             </td>
 
             <td class="py-4 pr-4 align-top sm:pr-8">
-              <a
-                href={`/projects/${project.id}`}
-                class="group inline-flex items-baseline text-base font-semibold leading-snug text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
-              >
-                <span>{project.data.title}</span>
-                <span
-                  aria-hidden="true"
-                  class="ml-1 inline-block text-xs text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-red-400"
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  href={project.href}
+                  target={project.external ? '_blank' : undefined}
+                  rel={project.external ? 'noopener noreferrer' : undefined}
+                  class="group inline-flex items-baseline text-base font-semibold leading-snug text-zinc-100 transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
                 >
-                  &rarr;
-                </span>
-              </a>
+                  <span>{project.title}</span>
+                  <span
+                    aria-hidden="true"
+                    class="ml-1 inline-block text-xs text-zinc-500 transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--site-accent-soft)]"
+                  >
+                    {project.external ? '↗' : '→'}
+                  </span>
+                </a>
+                {project.kind === 'github' && (
+                  <span class="rounded-full border border-zinc-700 bg-[var(--site-surface-alt)] px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-400">
+                    GitHub
+                  </span>
+                )}
+              </div>
               <p class="mt-1 text-xs text-zinc-500 lg:hidden">
-                {project.data.category}
+                {project.category}
               </p>
               <div class="mt-2 flex flex-wrap items-center gap-3 text-xs font-medium text-zinc-300 sm:hidden">
                 <a
-                  href={project.data.repoUrl}
+                  href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 transition-colors hover:text-red-400"
+                  class="inline-flex items-center gap-1 transition-colors hover:text-[var(--site-accent-soft)]"
                 >
                   <span>GitHub</span>
                   <span aria-hidden="true" class="text-[10px] text-zinc-500">&#8599;</span>
                 </a>
-                {project.data.liveUrl && (
+                {project.liveUrl && (
                   <a
-                    href={project.data.liveUrl}
+                    href={project.liveUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 transition-colors hover:text-red-400"
+                    class="inline-flex items-center gap-1 transition-colors hover:text-[var(--site-accent-soft)]"
                   >
                     <span>Live App</span>
                     <span aria-hidden="true" class="text-[10px] text-zinc-500">&#8599;</span>
@@ -121,13 +162,13 @@ const filterCategories = ['All', ...Array.from(categorySet)];
             </td>
 
             <td class="hidden py-4 pr-8 align-top text-sm text-zinc-400 lg:table-cell">
-              {project.data.category}
+              {project.category}
             </td>
 
             <td class="hidden py-4 pr-8 align-top lg:table-cell">
-              <ul class="flex flex-wrap gap-1.5" aria-label={`Technologies for ${project.data.title}`}>
-                {project.data.tags.slice(0, 4).map((tag) => (
-                  <li class="flex items-center rounded-full border border-red-500/20 bg-red-500/10 px-3 py-1 text-xs font-medium leading-5 text-red-300">
+              <ul class="flex flex-wrap gap-1.5" aria-label={`Technologies for ${project.title}`}>
+                {project.tags.map((tag) => (
+                  <li class="flex items-center rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-3 py-1 text-xs font-medium leading-5 text-[var(--site-accent-soft)]">
                     {tag}
                   </li>
                 ))}
@@ -138,10 +179,10 @@ const filterCategories = ['All', ...Array.from(categorySet)];
               <ul class="flex flex-col gap-1.5 text-sm font-medium text-zinc-300">
                 <li>
                   <a
-                    href={project.data.repoUrl}
+                    href={project.repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="group inline-flex items-baseline whitespace-nowrap transition-colors hover:text-red-400 focus-visible:text-red-400"
+                    class="group inline-flex items-baseline whitespace-nowrap transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
                   >
                     <span>GitHub</span>
                     <svg
@@ -159,15 +200,15 @@ const filterCategories = ['All', ...Array.from(categorySet)];
                     </svg>
                   </a>
                 </li>
-                {project.data.liveUrl && (
+                {project.liveUrl && (
                   <li>
                     <a
-                      href={project.data.liveUrl}
+                      href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="group inline-flex items-baseline whitespace-nowrap text-red-400 transition-colors hover:text-red-300 focus-visible:text-red-300"
+                      class="group inline-flex items-baseline whitespace-nowrap text-[var(--site-accent-soft)] transition-colors hover:text-[var(--site-accent)] focus-visible:text-[var(--site-accent)]"
                     >
-                      <span>d2veritycompanion.com</span>
+                      <span>Live App</span>
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
                         viewBox="0 0 20 20"

@@ -5,11 +5,16 @@ import ExperienceSection from '../components/ExperienceSection.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import WritingSection from '../components/WritingSection.astro';
 import { SITE } from '../data/site';
+import { getGitHubRepoProjects } from '../data/github';
 
 const allProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
 const projects = allProjects.filter((project) => project.data.featured).slice(0, 3);
+const githubRepos = await getGitHubRepoProjects(
+  allProjects.map((project) => project.data.repoUrl)
+);
+const totalArchiveCount = allProjects.length + githubRepos.length;
 
 const sectionLinks = [
   { id: 'about', label: 'About' },
@@ -212,7 +217,7 @@ const sectionLinks = [
             href="/projects"
             class="text-xs font-medium text-[var(--site-accent-soft)] transition-colors hover:text-[var(--site-accent)]"
           >
-            View Full Archive ({allProjects.length}) &rarr;
+            View Full Archive ({totalArchiveCount}) &rarr;
           </a>
         </div>
 
