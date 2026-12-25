@@ -77,6 +77,10 @@ const presets = [
     if (!window.__zjlThemeDotsBound) {
       window.__zjlThemeDotsBound = true;
       document.addEventListener('astro:page-load', bind);
+      window.addEventListener('zjl:site-theme-synced', (event) => {
+        const synced = event.detail;
+        if (VALID.includes(synced)) syncDots(synced);
+      });
     }
   })();
 </script>

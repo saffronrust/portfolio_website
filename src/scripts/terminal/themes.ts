@@ -72,4 +72,5 @@ export function applySiteTheme(themeName: ThemeName, syncBtn: HTMLElement | null
   if (syncBtn) {
     syncBtn.textContent = themeName === 'red' ? 'Sync Site' : `Site: ${themeName}`;
   }
+  window.dispatchEvent(new CustomEvent('zjl:site-theme-synced', { detail: themeName }));
 }

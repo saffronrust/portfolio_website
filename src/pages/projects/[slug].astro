@@ -242,9 +242,9 @@ const cliFile = project.data.cliFile ?? `${project.id.replace(/-/g, '_')}.md`;
           </nav>
         )}
 
-        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--site-hairline)] pt-5 font-mono text-[11px] text-zinc-400">
-          <span>Use &larr; / &rarr; keys to browse projects</span>
+        <div class="mt-8 flex flex-wrap items-center justify-start gap-6 border-t border-[var(--site-hairline)] pt-5 font-mono text-[11px] text-zinc-400">
           <ThemeSwitcher />
+          <span>Use &larr; / &rarr; keys to browse projects</span>
         </div>
       </article>
     </main>
@@ -263,8 +263,8 @@ const cliFile = project.data.cliFile ?? `${project.id.replace(/-/g, '_')}.md`;
           if (panel && panel.getAttribute('data-open') === 'true') return;
           const selector = event.key === 'ArrowLeft' ? '[data-project-nav="prev"]' : '[data-project-nav="next"]';
           const link = document.querySelector(selector);
-          if (link && link.getAttribute('href')) {
-            window.location.href = link.getAttribute('href');
+          if (link) {
+            link.click();
           }
         });
       })();
