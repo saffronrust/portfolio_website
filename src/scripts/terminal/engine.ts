@@ -192,6 +192,7 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
     toggle.setAttribute('aria-expanded', next ? 'true' : 'false');
     if (next) {
       panel.removeAttribute('inert');
+      syncMobileViewport();
       if (!hasBooted) {
         hasBooted = true;
         runBootSequence();
@@ -517,6 +518,7 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
   syncCwdFromRoute();
 
   const syncMobileViewport = () => {
+    if (!isOpen()) return;
     if (!window.visualViewport || window.innerWidth >= 640) {
       if (panel.dataset.mobileClamped === 'true') {
         panel.style.maxHeight = '';
