@@ -1394,6 +1394,20 @@ summary:focus-visible {
     var(--site-surface);
 }
 
+.art-github {
+  background:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--art-1) 46%, transparent) 0%, transparent 54%),
+    radial-gradient(circle at 82% 72%, color-mix(in srgb, var(--art-2) 56%, transparent) 0%, transparent 56%),
+    var(--site-surface);
+}
+
+.art-linkedin {
+  background:
+    radial-gradient(circle at 22% 72%, color-mix(in srgb, var(--art-3) 38%, transparent) 0%, transparent 54%),
+    radial-gradient(circle at 80% 28%, color-mix(in srgb, var(--art-4) 44%, transparent) 0%, transparent 54%),
+    var(--site-surface);
+}
+
 .logo-lockup {
   color: #f4f4f5;
   opacity: 0.92;
