@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BackLink from '../../components/BackLink.astro';
+import SubpageHeader from '../../components/SubpageHeader.astro';
+import ThemeSwitcher from '../../components/ThemeSwitcher.astro';
 import ProjectArtwork from '../../components/ProjectArtwork.astro';
 import { getProjectVisual } from '../../data/projectVisuals';
 import { SITE } from '../../data/site';
@@ -30,6 +31,7 @@ const { Content, headings } = await render(project);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showToc = tocHeadings.length >= 2;
 const hero = getProjectVisual(project.id, project.data.category, project.data.icon, 'hero');
+const cliFile = project.data.cliFile ?? `${project.id.replace(/-/g, '_')}.md`;
 ---
 
 <BaseLayout
@@ -38,15 +40,7 @@ const hero = getProjectVisual(project.id, project.data.category, project.data.ic
 >
   <div class={showToc ? 'py-12 pb-24 lg:py-16 xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-12' : 'py-12 pb-24 lg:py-16'}>
     <main id="main-content" class="max-w-3xl">
-      <div class="mb-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-        <BackLink href="/projects" label="All Projects" />
-        <a
-          href="/"
-          class="mb-2 font-mono text-xs uppercase tracking-widest text-zinc-400 transition-colors hover:text-[var(--site-accent-soft)]"
-        >
-          Home
-        </a>
-      </div>
+      <SubpageHeader active="projects" />
 
       <article>
         <header class="card-cloud overflow-hidden">
@@ -113,6 +107,16 @@ const hero = getProjectVisual(project.id, project.data.category, project.data.ic
                   <span aria-hidden="true" class="transition-transform group-hover:translate-x-0.5">&rarr;</span>
                 </a>
               )}
+
+              <button
+                type="button"
+                data-open-terminal
+                data-terminal-cmd={`cat ${cliFile}`}
+                class="inline-flex items-center gap-1.5 rounded-full border border-[var(--site-hairline)] bg-[var(--site-bg)] px-3.5 py-1.5 font-mono text-[11px] font-medium text-zinc-300 transition-colors hover:border-[var(--site-accent-border)] hover:text-[var(--site-accent-soft)]"
+              >
+                <span aria-hidden="true" class="text-[var(--site-accent)]">&gt;_</span>
+                <span>cat {cliFile}</span>
+              </button>
             </div>
           </div>
         </header>
@@ -207,7 +211,7 @@ const hero = getProjectVisual(project.id, project.data.category, project.data.ic
           >
             <div>
               {prevProject && (
-                <a href={`/projects/${prevProject.id}`} class="card-openai group block p-5">
+                <a href={`/projects/${prevProject.id}`} data-project-nav="prev" class="card-openai group block p-5">
                   <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
                     &larr; Previous
                   </span>
@@ -219,7 +223,7 @@ const hero = getProjectVisual(project.id, project.data.category, project.data.ic
             </div>
             <div>
               {nextProject && (
-                <a href={`/projects/${nextProject.id}`} class="card-openai group block p-5 text-left sm:text-right">
+                <a href={`/projects/${nextProject.id}`} data-project-nav="next" class="card-openai group block p-5 text-left sm:text-right">
                   <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
                     Next &rarr;
                   </span>
@@ -231,8 +235,34 @@ const hero = getProjectVisual(project.id, project.data.category, project.data.ic
             </div>
           </nav>
         )}
+
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--site-hairline)] pt-5 font-mono text-[11px] text-zinc-400">
+          <span>Use &larr; / &rarr; keys to browse projects</span>
+          <ThemeSwitcher />
+        </div>
       </article>
     </main>
+
+    <script is:inline>
+      (() => {
+        if (window.__zjlProjectKeyNavBound) return;
+        window.__zjlProjectKeyNavBound = true;
+        window.addEventListener('keydown', (event) => {
+          if (event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          const active = document.activeElement;
+          const tag = active ? active.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select' || (active && active.isContentEditable)) return;
+          const panel = document.getElementById('terminal-widget-panel');
+          if (panel && panel.getAttribute('data-open') === 'true') return;
+          const selector = event.key === 'ArrowLeft' ? '[data-project-nav="prev"]' : '[data-project-nav="next"]';
+          const link = document.querySelector(selector);
+          if (link && link.getAttribute('href')) {
+            window.location.href = link.getAttribute('href');
+          }
+        });
+      })();
+    </script>
 
     {showToc && (
       <aside aria-label="Table of contents" class="hidden xl:block">

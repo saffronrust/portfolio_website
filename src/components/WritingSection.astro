@@ -1,10 +1,25 @@
 ---
+import { getCollection } from 'astro:content';
 import { SITE } from '../data/site';
 import { getBlogPosts } from '../data/blog';
 import { hashString } from '../data/projectVisuals';
 import ProjectArtwork from './ProjectArtwork.astro';
 
-const posts = await getBlogPosts(3);
+const [posts, allProjects] = await Promise.all([
+  getBlogPosts(3),
+  getCollection('projects'),
+]);
+
+const normalizeUrl = (url: string) => url.trim().toLowerCase().replace(/\/+$/, '');
+const projectByBlogUrl = new Map<string, { id: string; title: string }>();
+for (const proj of allProjects) {
+  if (proj.data.blogUrl) {
+    projectByBlogUrl.set(normalizeUrl(proj.data.blogUrl), {
+      id: proj.id,
+      title: proj.data.title,
+    });
+  }
+}
 
 const getPostVisual = (title: string, url: string) => {
   const key = `${title} ${url}`.toLowerCase();
@@ -61,8 +76,9 @@ const getPostVisual = (title: string, url: string) => {
   <div class="grid grid-cols-1 gap-5 sm:grid-cols-3">
     {posts.map((post) => {
       const { art, icon } = getPostVisual(post.title, post.url);
+      const linkedProject = projectByBlogUrl.get(normalizeUrl(post.url));
       return (
-        <article class="reveal-on-scroll group">
+        <article class="reveal-on-scroll group flex flex-col">
           <a
             href={post.url}
             target="_blank"
@@ -163,6 +179,14 @@ const getPostVisual = (title: string, url: string) => {
               )}
             </p>
           </a>
+          {linkedProject && (
+            <a
+              href={`/projects/${linkedProject.id}`}
+              class="mt-1.5 inline-flex items-center gap-1 font-mono text-[11px] text-[var(--site-accent-soft)] transition-colors hover:text-[var(--site-accent)]"
+            >
+              <span>&rarr; {linkedProject.title}</span>
+            </a>
+          )}
         </article>
       );
     })}

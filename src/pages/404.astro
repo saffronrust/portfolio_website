@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BackLink from '../components/BackLink.astro';
+import SubpageHeader from '../components/SubpageHeader.astro';
 import { SITE } from '../data/site';
 ---
 
 <BaseLayout title={`404 — ${SITE.name}`} description="Sector not found.">
   <main id="main-content" class="flex min-h-[72vh] max-w-2xl flex-col items-start justify-center lg:py-24">
-    <BackLink href="/" label={SITE.name} />
+    <div class="w-full"><SubpageHeader /></div>
 
-    <article class="card-cloud mt-4 w-full overflow-hidden">
+    <article class="card-cloud w-full overflow-hidden">
       <div class="art-404 flex h-36 items-center justify-between px-6 sm:h-40 sm:px-8">
         <span class="mb-4 inline-flex items-center gap-2 self-end rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] text-zinc-200 backdrop-blur-sm">
           <span

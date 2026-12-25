@@ -1,0 +1,42 @@
+---
+import { SITE } from '../data/site';
+
+interface Props {
+  active?: 'projects' | 'contact' | 'none';
+}
+
+const { active = 'none' } = Astro.props;
+---
+
+<header class="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--site-hairline)] pb-4">
+  <a
+    href="/"
+    class="group inline-flex items-center gap-2 font-sans text-sm font-semibold tracking-tight text-zinc-100 transition-colors hover:text-[var(--site-accent-soft)]"
+  >
+    <span class="h-2 w-2 rounded-full bg-[var(--site-accent)] transition-transform group-hover:scale-125" aria-hidden="true"></span>
+    <span>{SITE.name}</span>
+  </a>
+
+  <nav aria-label="Site navigation" class="flex items-center gap-4 font-mono text-xs">
+    <a
+      href="/projects"
+      class={`transition-colors ${active === 'projects' ? 'text-[var(--site-accent-soft)]' : 'text-zinc-400 hover:text-zinc-100'}`}
+    >
+      Projects
+    </a>
+    <a
+      href="/contact"
+      class={`transition-colors ${active === 'contact' ? 'text-[var(--site-accent-soft)]' : 'text-zinc-400 hover:text-zinc-100'}`}
+    >
+      Contact
+    </a>
+    <button
+      type="button"
+      data-open-terminal
+      class="inline-flex items-center gap-1 rounded-full border border-[var(--site-hairline)] bg-[var(--site-surface)] px-2.5 py-0.5 text-[11px] text-zinc-300 transition-colors hover:border-[var(--site-accent-border)] hover:text-[var(--site-accent-soft)]"
+      aria-label="Open interactive terminal"
+    >
+      <span aria-hidden="true" class="text-[var(--site-accent)]">&gt;_</span>
+    </button>
+  </nav>
+</header>

@@ -11,6 +11,7 @@ export interface GitHubRepoProject {
   liveUrl?: string;
   tags: string[];
   pushedAt: string;
+  stars: number;
 }
 
 interface RawGitHubRepo {
@@ -24,6 +25,7 @@ interface RawGitHubRepo {
   archived?: boolean;
   private?: boolean;
   pushed_at?: string;
+  stargazers_count?: number;
 }
 
 const IGNORED_REPOS = new Set(['saffronrust', 'portfolio_website']);
@@ -131,6 +133,7 @@ export const getGitHubRepoProjects = async (
         liveUrl: normalizeLiveUrl(repo.homepage),
         tags,
         pushedAt: repo.pushed_at || '',
+        stars: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0,
       };
     });
 };

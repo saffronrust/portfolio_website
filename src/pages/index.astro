@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ExperienceSection from '../components/ExperienceSection.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import WritingSection from '../components/WritingSection.astro';
+import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { SITE } from '../data/site';
 import { getGitHubRepoProjects } from '../data/github';
 
@@ -90,7 +91,7 @@ const sectionLinks = [
           </a>
         </div>
 
-        <div class="hero-stagger mt-6 hidden lg:block" style="--stagger-i: 5;">
+        <div class="hero-stagger mt-6 hidden items-center gap-5 lg:flex" style="--stagger-i: 5;">
           <button
             type="button"
             data-open-terminal
@@ -104,7 +105,8 @@ const sectionLinks = [
         </div>
       </div>
 
-      <ul class="hero-stagger mt-8 flex flex-wrap items-center gap-2.5" style="--stagger-i: 5;" aria-label="Social and contact links">
+      <div class="hero-stagger mt-8 flex flex-wrap items-center justify-between gap-4" style="--stagger-i: 5;">
+      <ul class="flex flex-wrap items-center gap-2.5" aria-label="Social and contact links">
         <li class="shrink-0">
           <a
             class="inline-flex items-center gap-2 rounded-full border border-[var(--site-hairline)] bg-[var(--site-surface)] px-4 py-1.5 text-xs font-medium text-zinc-200 transition-colors hover:border-[var(--site-hairline-hover)] hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
@@ -148,6 +150,8 @@ const sectionLinks = [
           </a>
         </li>
       </ul>
+      <ThemeSwitcher />
+      </div>
     </header>
 
     <main id="main-content" class="pt-12 lg:w-[62%] lg:py-20">

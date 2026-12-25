@@ -9,6 +9,8 @@ const MAX_HISTORY = 50;
 export interface TerminalHandle {
   isOpen: () => boolean;
   setOpen: (next: boolean, returnFocus?: boolean) => void;
+  runCommand: (cmd: string) => void;
+  syncCwdFromRoute: () => void;
   unlockAchievement: (id: string) => void;
 }
 
@@ -501,6 +503,18 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
   });
 
   // Mobile keyboard-safe viewport clamp
+  const syncCwdFromRoute = () => {
+    const path = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (path.startsWith('/projects')) {
+      setCwd('projects');
+    } else if (path === '/contact') {
+      setCwd('~');
+    } else {
+      setCwd('~');
+    }
+  };
+  syncCwdFromRoute();
+
   const syncMobileViewport = () => {
     if (!window.visualViewport || window.innerWidth >= 640) {
       if (panel.dataset.mobileClamped === 'true') {
@@ -526,6 +540,8 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
   return {
     isOpen,
     setOpen,
+    runCommand: (cmd: string) => runCommand(cmd),
+    syncCwdFromRoute,
     unlockAchievement: (id: string) => achievements.unlock(id),
   };
 }

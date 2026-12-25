@@ -1,0 +1,76 @@
+---
+const presets = [
+  { id: 'red', label: 'Crimson (default)', color: '#ef4444' },
+  { id: 'crt', label: 'CRT Green', color: '#33ff66' },
+  { id: 'ado', label: 'Ado Blue', color: '#91c1e7' },
+  { id: 'zzz', label: 'ZZZ Orange', color: '#f68b2f' },
+  { id: 'prx', label: 'PRX Magenta', color: '#e879f9' },
+];
+---
+
+<div class="inline-flex items-center gap-1.5" role="group" aria-label="Site color theme">
+  {presets.map((preset) => (
+    <button
+      type="button"
+      data-theme-dot={preset.id}
+      title={`Theme: ${preset.label}`}
+      aria-label={`Switch theme to ${preset.label}`}
+      aria-pressed="false"
+      class="site-theme-dot h-3.5 w-3.5 rounded-full border border-white/20 transition-transform hover:scale-125 focus-visible:scale-125"
+      style={`background-color: ${preset.color};`}
+    ></button>
+  ))}
+</div>
+
+<script is:inline>
+  (() => {
+    const VALID = ['red', 'crt', 'ado', 'zzz', 'prx'];
+    const TRIED_KEY = 'zjl-terminal-themes-tried';
+    const syncDots = (theme) => {
+      document.querySelectorAll('[data-theme-dot]').forEach((btn) => {
+        const active = btn.getAttribute('data-theme-dot') === theme;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        btn.style.boxShadow = active ? `0 0 0 2px var(--site-bg), 0 0 0 3.5px ${btn.style.backgroundColor}` : '';
+      });
+    };
+
+    const applyTheme = (next) => {
+      const theme = VALID.includes(next) ? next : 'red';
+      if (theme === 'red') {
+        document.documentElement.removeAttribute('data-site-theme');
+      } else {
+        document.documentElement.setAttribute('data-site-theme', theme);
+      }
+      try {
+        localStorage.setItem('zjl-site-theme', theme);
+        const tried = new Set(JSON.parse(localStorage.getItem(TRIED_KEY) || '[]'));
+        tried.add(theme);
+        localStorage.setItem(TRIED_KEY, JSON.stringify(Array.from(tried)));
+      } catch {}
+      const panel = document.getElementById('terminal-widget-panel');
+      if (panel) panel.setAttribute('data-term-theme', theme);
+      if (typeof window.__zjlSyncBrowserChrome === 'function') {
+        window.__zjlSyncBrowserChrome(theme);
+      }
+      syncDots(theme);
+    };
+
+    const bind = () => {
+      const current = document.documentElement.getAttribute('data-site-theme') || 'red';
+      syncDots(current);
+      document.querySelectorAll('[data-theme-dot]').forEach((btn) => {
+        if (btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+        btn.addEventListener('click', () => {
+          applyTheme(btn.getAttribute('data-theme-dot') || 'red');
+        });
+      });
+    };
+
+    bind();
+    if (!window.__zjlThemeDotsBound) {
+      window.__zjlThemeDotsBound = true;
+      document.addEventListener('astro:page-load', bind);
+    }
+  })();
+</script>

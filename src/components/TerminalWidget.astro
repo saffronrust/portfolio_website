@@ -341,13 +341,18 @@ const quickCommands = [
     document.addEventListener('click', (event) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest?.('[data-open-terminal]')) {
+        const trigger = target.closest('[data-open-terminal]') as HTMLElement;
+        const cmd = trigger.getAttribute('data-terminal-cmd');
         markTerminalSeen();
         if (!enginePromise) {
           toggle.removeEventListener('click', onFirstToggle);
-          void loadEngine().then((handle) => handle?.setOpen(true, false));
-        } else {
-          void loadEngine().then((handle) => handle?.setOpen(true, false));
         }
+        void loadEngine().then((handle) => {
+          handle?.setOpen(true, false);
+          if (cmd) {
+            setTimeout(() => handle?.runCommand(cmd), 120);
+          }
+        });
         return;
       }
       const anchor = target?.closest?.('a[href]');
@@ -376,6 +381,11 @@ const quickCommands = [
       }
     };
     check404();
-    document.addEventListener('astro:page-load', check404);
+    document.addEventListener('astro:page-load', () => {
+      check404();
+      if (enginePromise) {
+        void enginePromise.then((handle) => handle?.syncCwdFromRoute());
+      }
+    });
   })();
 </script>
