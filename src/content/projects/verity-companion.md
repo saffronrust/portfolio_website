@@ -10,6 +10,8 @@ liveUrl: "https://www.d2veritycompanion.com/"
 blogUrl: "https://saffronrust.blog/blog/verity/"
 blogTitle: "Verity"
 blogLabel: "Read the devlog"
+related:
+  - "ppclanraidscheduler"
 tags:
   - "Next.js"
   - "Vercel"

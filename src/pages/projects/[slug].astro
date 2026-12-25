@@ -2,58 +2,34 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import BackLink from '../../components/BackLink.astro';
+import ProjectArtwork from '../../components/ProjectArtwork.astro';
+import { getProjectVisual } from '../../data/projectVisuals';
 import { SITE } from '../../data/site';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort(
     (a, b) => a.data.order - b.data.order
   );
+  const byId = new Map(projects.map((p) => [p.id, p]));
 
   return projects.map((project, index) => ({
     params: { slug: project.id },
     props: {
       project,
+      relatedProjects: (project.data.related ?? [])
+        .map((id) => byId.get(id))
+        .filter((p): p is (typeof projects)[number] => Boolean(p)),
       prevProject: index > 0 ? projects[index - 1] : null,
       nextProject: index < projects.length - 1 ? projects[index + 1] : null,
     },
   }));
 }
 
-const { project, prevProject, nextProject } = Astro.props;
+const { project, relatedProjects, prevProject, nextProject } = Astro.props;
 const { Content, headings } = await render(project);
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showToc = tocHeadings.length >= 2;
-
-const slug = project.id.toLowerCase();
-const category = project.data.category.toLowerCase();
-
-const hashString = (value: string): number => {
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
-  }
-  return hash;
-};
-
-const getHeroVisual = () => {
-  if (slug === '2x2-systolic-array') return { art: 'art-silicon', icon: 'chip' as const, badge: 'Tiny Tapeout · GF180nm' };
-  if (slug.includes('systolic-array-digit-classifier')) return { art: 'art-post-2', icon: 'silicon' as const, badge: 'Host Software & Firmware' };
-  if (slug.includes('daybreak')) return { art: 'art-daybreak', icon: 'sunrise' as const, badge: 'Final Year Project' };
-  if (slug.includes('darksight')) return { art: 'art-daybreak', icon: 'eye' as const, badge: 'Final Year Project' };
-  if (slug.includes('alpha')) return { art: 'art-alpha', icon: 'alpha' as const, badge: 'MCTS + RL' };
-  if (slug.includes('fyp-filter') || slug.includes('filter')) return { art: 'art-post-2', icon: 'net' as const, badge: 'Python Tooling' };
-  if (slug.includes('ppclanraidscheduler') || slug.includes('raid')) return { art: 'art-alpha', icon: 'sheet' as const, badge: 'Discord Bot' };
-  if (slug.includes('simplystay') || slug.includes('stay')) return { art: 'art-verity', icon: 'housing' as const, badge: 'Web Engineering' };
-  if (slug.includes('verity')) return { art: 'art-verity', icon: 'verity' as const, badge: 'Raid Companion' };
-  const arts = ['art-silicon', 'art-daybreak', 'art-alpha', 'art-verity', 'art-post-2'];
-  return {
-    art: arts[hashString(slug) % arts.length],
-    icon: category.includes('web') ? ('verity' as const) : ('default' as const),
-    badge: project.data.category,
-  };
-};
-
-const hero = getHeroVisual();
+const hero = getProjectVisual(project.id, project.data.category, project.data.icon, 'hero');
 ---
 
 <BaseLayout
@@ -79,122 +55,7 @@ const hero = getHeroVisual();
               {hero.badge}
             </span>
 
-            {hero.icon === 'silicon' && (
-              <svg viewBox="0 0 112 112" class="h-24 w-24 opacity-95 sm:h-28 sm:w-28" fill="none" aria-hidden="true">
-                <rect x="20" y="20" width="72" height="72" rx="10" stroke="var(--site-accent)" stroke-width="2" fill="rgba(5,5,6,0.55)" />
-                <rect x="31" y="31" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-                <rect x="60" y="31" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-                <rect x="31" y="60" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-                <rect x="60" y="60" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-                <line x1="38" y1="8" x2="38" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-                <line x1="56" y1="8" x2="56" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-                <line x1="74" y1="8" x2="74" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-                <line x1="38" y1="92" x2="38" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
-                <line x1="56" y1="92" x2="56" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
-                <line x1="74" y1="92" x2="74" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
-              </svg>
-            )}
-
-            {hero.icon === 'chip' && (
-              <svg viewBox="0 0 64 64" class="h-20 w-20 opacity-95" fill="none" stroke="var(--site-accent-soft)" stroke-width="1.8" aria-hidden="true">
-                <rect x="16" y="16" width="32" height="32" rx="5" fill="rgba(5,5,6,0.55)" stroke="var(--site-accent)" />
-                <line x1="26" y1="8" x2="26" y2="16" /><line x1="38" y1="8" x2="38" y2="16" />
-                <line x1="26" y1="48" x2="26" y2="56" /><line x1="38" y1="48" x2="38" y2="56" />
-                <line x1="8" y1="26" x2="16" y2="26" /><line x1="8" y1="38" x2="16" y2="38" />
-                <line x1="48" y1="26" x2="56" y2="26" /><line x1="48" y1="38" x2="56" y2="38" />
-              </svg>
-            )}
-
-            {hero.icon === 'sunrise' && (
-              <svg viewBox="0 0 84 64" class="h-20 w-24 opacity-95" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="12" y1="44" x2="72" y2="44" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" />
-                <line x1="22" y1="51" x2="62" y2="51" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-                <path d="M26 44 A16 16 0 0 1 58 44" fill="color-mix(in srgb, var(--site-accent) 28%, transparent)" stroke="var(--site-accent-soft)" stroke-width="1.8" />
-                <line x1="42" y1="12" x2="42" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-                <line x1="22" y1="22" x2="27.5" y2="27.5" stroke="var(--site-accent-soft)" stroke-width="1.6" />
-                <line x1="62" y1="22" x2="56.5" y2="27.5" stroke="var(--site-accent-soft)" stroke-width="1.6" />
-                <line x1="14" y1="36" x2="21" y2="36" stroke="var(--site-accent)" stroke-width="1.6" />
-                <line x1="63" y1="36" x2="70" y2="36" stroke="var(--site-accent)" stroke-width="1.6" />
-              </svg>
-            )}
-
-            {hero.icon === 'eye' && (
-              <svg viewBox="0 0 84 64" class="h-20 w-24 opacity-95" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M8 32 Q42 6, 76 32 Q42 58, 8 32 Z" stroke="rgba(255,255,255,0.72)" stroke-width="1.8" fill="rgba(5,5,6,0.48)" />
-                <circle cx="42" cy="32" r="11" stroke="var(--site-accent)" stroke-width="1.8" fill="color-mix(in srgb, var(--site-accent) 20%, transparent)" />
-                <circle cx="42" cy="32" r="4.5" fill="var(--site-accent-soft)" />
-              </svg>
-            )}
-
-            {hero.icon === 'net' && (
-              <svg viewBox="0 0 72 72" class="h-20 w-20 opacity-95" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="10" y1="62" x2="32" y2="40" stroke="rgba(255,255,255,0.75)" stroke-width="2.2" />
-                <path d="M24 28 C34 10, 56 12, 60 28 C64 42, 48 54, 32 40 Z" stroke="var(--site-accent-soft)" stroke-width="1.7" fill="rgba(5,5,6,0.45)" />
-                <line x1="34" y1="20" x2="48" y2="44" stroke="var(--site-accent)" stroke-width="1.2" />
-                <line x1="46" y1="16" x2="56" y2="34" stroke="var(--site-accent)" stroke-width="1.2" />
-                <line x1="28" y1="34" x2="56" y2="20" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
-                <line x1="36" y1="42" x2="59" y2="30" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
-              </svg>
-            )}
-
-            {hero.icon === 'sheet' && (
-              <svg viewBox="0 0 72 72" class="h-20 w-20 opacity-95" fill="none" stroke-linejoin="round" aria-hidden="true">
-                <rect x="12" y="12" width="48" height="48" rx="5" stroke="rgba(255,255,255,0.68)" stroke-width="1.7" fill="rgba(5,5,6,0.5)" />
-                <rect x="12" y="12" width="48" height="12" rx="5" fill="color-mix(in srgb, var(--site-accent) 26%, transparent)" />
-                <line x1="12" y1="24" x2="60" y2="24" stroke="var(--site-accent-soft)" stroke-width="1.4" />
-                <line x1="12" y1="36" x2="60" y2="36" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-                <line x1="12" y1="48" x2="60" y2="48" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-                <line x1="28" y1="24" x2="28" y2="60" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-                <line x1="44" y1="24" x2="44" y2="60" stroke="rgba(255,255,255,0.28)" stroke-width="1.2" />
-                <rect x="29" y="37" width="14" height="10" fill="color-mix(in srgb, var(--site-accent) 45%, transparent)" />
-              </svg>
-            )}
-
-            {hero.icon === 'housing' && (
-              <svg viewBox="0 0 72 72" class="h-20 w-20 opacity-95" fill="none" stroke-linejoin="round" aria-hidden="true">
-                <rect x="16" y="14" width="40" height="46" rx="2" stroke="rgba(255,255,255,0.72)" stroke-width="1.7" fill="rgba(5,5,6,0.5)" />
-                <line x1="10" y1="60" x2="62" y2="60" stroke="var(--site-accent-soft)" stroke-width="1.8" />
-                <rect x="23" y="21" width="6" height="6" rx="1" fill="var(--site-accent-soft)" />
-                <rect x="33" y="21" width="6" height="6" rx="1" fill="rgba(255,255,255,0.35)" />
-                <rect x="43" y="21" width="6" height="6" rx="1" fill="var(--site-accent)" />
-                <rect x="23" y="31" width="6" height="6" rx="1" fill="rgba(255,255,255,0.35)" />
-                <rect x="33" y="31" width="6" height="6" rx="1" fill="var(--site-accent)" />
-                <rect x="43" y="31" width="6" height="6" rx="1" fill="rgba(255,255,255,0.35)" />
-                <rect x="23" y="41" width="6" height="6" rx="1" fill="var(--site-accent)" />
-                <rect x="33" y="41" width="6" height="6" rx="1" fill="rgba(255,255,255,0.35)" />
-                <rect x="43" y="41" width="6" height="6" rx="1" fill="var(--site-accent-soft)" />
-                <rect x="32" y="51" width="8" height="9" fill="color-mix(in srgb, var(--site-accent) 45%, transparent)" stroke="var(--site-accent-soft)" stroke-width="1" />
-              </svg>
-            )}
-
-            {hero.icon === 'alpha' && (
-              <svg viewBox="0 0 72 72" class="h-20 w-20 opacity-95" fill="none" aria-hidden="true">
-                <rect x="8" y="8" width="56" height="56" rx="4" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="rgba(5,5,6,0.48)" />
-                <line x1="26" y1="8" x2="26" y2="64" stroke="rgba(255,255,255,0.25)" />
-                <line x1="46" y1="8" x2="46" y2="64" stroke="rgba(255,255,255,0.25)" />
-                <line x1="8" y1="26" x2="64" y2="26" stroke="rgba(255,255,255,0.25)" />
-                <line x1="8" y1="46" x2="64" y2="46" stroke="rgba(255,255,255,0.25)" />
-                <circle cx="17" cy="36" r="4.2" fill="var(--site-accent)" />
-                <circle cx="36" cy="17" r="4.2" fill="var(--site-accent-soft)" />
-                <circle cx="55" cy="55" r="4.2" fill="#f4f4f5" />
-              </svg>
-            )}
-
-            {hero.icon === 'verity' && (
-              <svg viewBox="0 0 80 64" class="h-18 w-24 opacity-95" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2" aria-hidden="true">
-                <circle cx="18" cy="32" r="10" />
-                <rect x="33" y="22" width="18" height="20" stroke="var(--site-accent-soft)" />
-                <polygon points="65,22 75,42 55,42" stroke="var(--site-accent)" />
-              </svg>
-            )}
-
-            {hero.icon === 'default' && (
-              <svg viewBox="0 0 72 72" class="h-20 w-20 opacity-95" fill="none" aria-hidden="true">
-                <polygon points="36,10 60,24 60,48 36,62 12,48 12,24" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" fill="rgba(5,5,6,0.45)" />
-                <polygon points="36,22 49,29 49,43 36,50 23,43 23,29" stroke="var(--site-accent)" stroke-width="1.6" />
-                <circle cx="36" cy="36" r="4" fill="var(--site-accent-soft)" />
-              </svg>
-            )}
+            <ProjectArtwork icon={hero.icon} size="lg" />
           </div>
 
           <div class="p-6 sm:p-8">
@@ -310,10 +171,39 @@ const hero = getHeroVisual();
           </aside>
         )}
 
+        {relatedProjects.length > 0 && (
+          <section aria-labelledby="related-heading" class="mt-12 border-t border-[var(--site-hairline)] pt-8">
+            <h2 id="related-heading" class="mb-4 font-mono text-xs font-bold uppercase tracking-widest text-[var(--site-accent)]">
+              Related Projects
+            </h2>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {relatedProjects.map((rel) => {
+                const relVisual = getProjectVisual(rel.id, rel.data.category, rel.data.icon, 'archive');
+                return (
+                  <a href={`/projects/${rel.id}`} class="card-openai group flex items-center gap-4 overflow-hidden p-4">
+                    <div class={`${relVisual.art} flex h-16 w-16 shrink-0 items-center justify-center rounded-[6px] border border-[var(--site-hairline)]`}>
+                      <ProjectArtwork icon={relVisual.icon} size="sm" />
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--site-accent-soft)]">
+                        {rel.data.category}
+                      </p>
+                      <p class="mt-0.5 truncate text-sm font-semibold text-zinc-100 transition-colors group-hover:text-[var(--site-accent-soft)]">
+                        {rel.data.title}
+                      </p>
+                      <p class="mt-0.5 text-xs text-zinc-400">{rel.data.year}</p>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         {(prevProject || nextProject) && (
           <nav
             aria-label="Project pagination"
-            class="mt-14 grid grid-cols-1 gap-4 border-t border-[var(--site-hairline)] pt-8 sm:grid-cols-2"
+            class="mt-12 grid grid-cols-1 gap-4 border-t border-[var(--site-hairline)] pt-8 sm:grid-cols-2"
           >
             <div>
               {prevProject && (

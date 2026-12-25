@@ -6,6 +6,8 @@ year: "2026"
 order: 5
 featured: false
 repoUrl: "https://github.com/saffronrust/systolic_array_digit_classifier"
+related:
+  - "2x2-systolic-array"
 tags:
   - "Python"
   - "PyQt6"

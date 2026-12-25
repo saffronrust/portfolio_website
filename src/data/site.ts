@@ -59,6 +59,12 @@ export const SITE = {
   blogRssUrl: 'https://saffronrust.blog/rss/',
   fallbackPosts: [
     {
+      title: 'Ramblings About A Machine',
+      url: 'https://saffronrust.blog/blog/ramblings-about-a-machine/',
+      date: 'Dec 2026',
+      dateLabel: 'December 25, 2026',
+    },
+    {
       title: '10 Billion Years of Elevator Music',
       url: 'https://saffronrust.blog/blog/10-billion-years-of-elevator-music/',
       date: 'Dec 2026',

@@ -1,5 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import ProjectArtwork from './ProjectArtwork.astro';
+import { getProjectVisual } from '../data/projectVisuals';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -10,147 +12,22 @@ interface Props {
 const { project, index, spotlight = false } = Astro.props;
 const detailHref = `/projects/${project.id}`;
 const indexLabel = typeof index === 'number' ? String(index + 1).padStart(2, '0') : '00';
-
-const slug = project.id.toLowerCase();
-const category = project.data.category.toLowerCase();
-
-const hashString = (value: string): number => {
-  let hash = 0;
-  for (let i = 0; i < value.length; i++) {
-    hash = (hash * 31 + value.charCodeAt(i)) >>> 0;
-  }
-  return hash;
-};
-
-const artClasses = ['art-silicon', 'art-daybreak', 'art-alpha', 'art-verity'];
-const artClass = slug.includes('systolic')
-  ? 'art-silicon'
-  : slug.includes('daybreak')
-    ? 'art-daybreak'
-    : slug.includes('alpha')
-      ? 'art-alpha'
-      : slug.includes('verity')
-        ? 'art-verity'
-        : artClasses[hashString(slug) % artClasses.length];
-
-const iconType: 'silicon' | 'daybreak' | 'alpha' | 'verity' | 'default' =
-  slug.includes('systolic') || category.includes('silicon') || category.includes('fpga')
-    ? 'silicon'
-    : slug.includes('daybreak') || category.includes('ml') || category.includes('defense')
-      ? 'daybreak'
-      : slug.includes('alpha') || category.includes('game') || category.includes('ai')
-        ? 'alpha'
-        : slug.includes('verity') || category.includes('web')
-          ? 'verity'
-          : 'default';
-
-const badgeLabel = slug.includes('systolic')
-  ? 'Tiny Tapeout · GF180nm'
-  : slug.includes('daybreak')
-    ? 'Final Year Project'
-    : slug.includes('alpha')
-      ? 'MCTS + RL'
-      : project.data.category;
+const visual = getProjectVisual(project.id, project.data.category, project.data.icon, 'card');
 ---
 
 <article
   class={`reveal-on-scroll card-openai group relative flex flex-col overflow-hidden ${spotlight ? 'sm:col-span-2' : ''}`}
 >
   <div
-    class={`${artClass} flex items-center justify-between ${spotlight ? 'h-48 px-6' : 'h-32 px-5'}`}
+    class={`${visual.art} flex items-center justify-between ${spotlight ? 'h-48 px-6' : 'h-32 px-5'}`}
   >
     <span
       class={`rounded-full border border-white/15 bg-black/55 px-2.5 py-0.5 font-mono text-[11px] text-zinc-200 backdrop-blur-sm ${spotlight ? 'self-end mb-4 px-3 py-1' : 'self-end mb-3'}`}
     >
-      {badgeLabel}
+      {visual.badge}
     </span>
 
-    {iconType === 'silicon' && (
-      <svg
-        viewBox="0 0 112 112"
-        class={spotlight ? 'h-28 w-28 opacity-95' : 'h-16 w-16 opacity-95'}
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect x="20" y="20" width="72" height="72" rx="10" stroke="var(--site-accent)" stroke-width="2" fill="rgba(5,5,6,0.55)" />
-        <rect x="31" y="31" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-        <rect x="60" y="31" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-        <rect x="31" y="60" width="21" height="21" rx="3" stroke="rgba(255,255,255,0.35)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-        <rect x="60" y="60" width="21" height="21" rx="3" stroke="var(--site-accent-soft)" stroke-width="1.3" fill="rgba(255,255,255,0.04)" />
-        <line x1="38" y1="8" x2="38" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-        <line x1="56" y1="8" x2="56" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-        <line x1="74" y1="8" x2="74" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-        <line x1="38" y1="92" x2="38" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
-        <line x1="56" y1="92" x2="56" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
-        <line x1="74" y1="92" x2="74" y2="104" stroke="var(--site-accent)" stroke-width="1.8" />
-      </svg>
-    )}
-
-    {iconType === 'daybreak' && (
-      <svg
-        viewBox="0 0 84 64"
-        class={spotlight ? 'h-24 w-28 opacity-95' : 'h-16 w-20 opacity-95'}
-        fill="none"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <line x1="12" y1="44" x2="72" y2="44" stroke="rgba(255,255,255,0.65)" stroke-width="1.8" />
-        <line x1="22" y1="51" x2="62" y2="51" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" />
-        <path d="M26 44 A16 16 0 0 1 58 44" fill="color-mix(in srgb, var(--site-accent) 28%, transparent)" stroke="var(--site-accent-soft)" stroke-width="1.8" />
-        <line x1="42" y1="12" x2="42" y2="20" stroke="var(--site-accent)" stroke-width="1.8" />
-        <line x1="22" y1="22" x2="27.5" y2="27.5" stroke="var(--site-accent-soft)" stroke-width="1.6" />
-        <line x1="62" y1="22" x2="56.5" y2="27.5" stroke="var(--site-accent-soft)" stroke-width="1.6" />
-        <line x1="14" y1="36" x2="21" y2="36" stroke="var(--site-accent)" stroke-width="1.6" />
-        <line x1="63" y1="36" x2="70" y2="36" stroke="var(--site-accent)" stroke-width="1.6" />
-      </svg>
-    )}
-
-    {iconType === 'alpha' && (
-      <svg
-        viewBox="0 0 72 72"
-        class={spotlight ? 'h-24 w-24 opacity-95' : 'h-16 w-16 opacity-95'}
-        fill="none"
-        aria-hidden="true"
-      >
-        <rect x="8" y="8" width="56" height="56" rx="4" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" fill="rgba(5,5,6,0.48)" />
-        <line x1="26" y1="8" x2="26" y2="64" stroke="rgba(255,255,255,0.25)" />
-        <line x1="46" y1="8" x2="46" y2="64" stroke="rgba(255,255,255,0.25)" />
-        <line x1="8" y1="26" x2="64" y2="26" stroke="rgba(255,255,255,0.25)" />
-        <line x1="8" y1="46" x2="64" y2="46" stroke="rgba(255,255,255,0.25)" />
-        <circle cx="17" cy="36" r="4.2" fill="var(--site-accent)" />
-        <circle cx="36" cy="17" r="4.2" fill="var(--site-accent-soft)" />
-        <circle cx="55" cy="55" r="4.2" fill="#f4f4f5" />
-      </svg>
-    )}
-
-    {iconType === 'verity' && (
-      <svg
-        viewBox="0 0 80 64"
-        class={spotlight ? 'h-20 w-24 opacity-95' : 'h-14 w-16 opacity-95'}
-        fill="none"
-        stroke="rgba(255,255,255,0.8)"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <circle cx="18" cy="32" r="10" />
-        <rect x="33" y="22" width="18" height="20" stroke="var(--site-accent-soft)" />
-        <polygon points="65,22 75,42 55,42" stroke="var(--site-accent)" />
-      </svg>
-    )}
-
-    {iconType === 'default' && (
-      <svg
-        viewBox="0 0 72 72"
-        class={spotlight ? 'h-24 w-24 opacity-95' : 'h-16 w-16 opacity-95'}
-        fill="none"
-        aria-hidden="true"
-      >
-        <polygon points="36,10 60,24 60,48 36,62 12,48 12,24" stroke="rgba(255,255,255,0.55)" stroke-width="1.6" fill="rgba(5,5,6,0.45)" />
-        <polygon points="36,22 49,29 49,43 36,50 23,43 23,29" stroke="var(--site-accent)" stroke-width="1.6" />
-        <circle cx="36" cy="36" r="4" fill="var(--site-accent-soft)" />
-      </svg>
-    )}
+    <ProjectArtwork icon={visual.icon} size={spotlight ? 'lg' : 'md'} />
   </div>
 
   <div class={`flex flex-1 flex-col ${spotlight ? 'p-6' : 'p-5'}`}>

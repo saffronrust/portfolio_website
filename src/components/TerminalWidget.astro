@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { SITE } from '../data/site';
 import { getBlogPosts } from '../data/blog';
+import { getGitHubRepoProjects } from '../data/github';
 
 const projectEntries = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
@@ -21,7 +22,7 @@ function cleanMarkdownBody(body = '') {
     .trim();
 }
 
-const projects = projectEntries.map((entry) => ({
+const curatedProjects = projectEntries.map((entry) => ({
   id: entry.id,
   cliFile: entry.data.cliFile ?? `${entry.id.replace(/-/g, '_')}.md`,
   title: entry.data.title,
@@ -37,6 +38,30 @@ const projects = projectEntries.map((entry) => ({
   blogLabel: entry.data.blogLabel ?? null,
   tags: entry.data.tags,
 }));
+
+const githubRepos = await getGitHubRepoProjects(
+  projectEntries.map((entry) => entry.data.repoUrl)
+);
+
+const projects = [
+  ...curatedProjects,
+  ...githubRepos.map((repo) => ({
+    id: repo.id,
+    cliFile: `${repo.id.replace(/^gh-/, '').replace(/[^a-z0-9]+/g, '_')}.md`,
+    title: repo.title,
+    summary: repo.summary,
+    highlights: [],
+    body: repo.summary,
+    category: repo.category,
+    year: repo.year,
+    repoUrl: repo.repoUrl,
+    liveUrl: repo.liveUrl ?? null,
+    blogUrl: null,
+    blogTitle: null,
+    blogLabel: null,
+    tags: repo.tags,
+  })),
+];
 
 const blogPosts = await getBlogPosts();
 

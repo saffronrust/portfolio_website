@@ -17,6 +17,10 @@ const projects = defineCollection({
     blogTitle: z.string().optional(),
     blogLabel: z.string().optional(),
     cliFile: z.string().optional(),
+    icon: z
+      .enum(['silicon', 'chip', 'sunrise', 'eye', 'alpha', 'net', 'sheet', 'housing', 'verity', 'wave', 'default'])
+      .optional(),
+    related: z.array(z.string()).default([]),
     tags: z.array(z.string()),
     highlights: z.array(z.string()).default([]),
   }),

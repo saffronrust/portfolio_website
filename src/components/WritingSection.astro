@@ -14,6 +14,9 @@ const hashString = (value: string): number => {
 
 const getPostVisual = (title: string, url: string) => {
   const key = `${title} ${url}`.toLowerCase();
+  if (key.includes('rambling') || key.includes('machine')) {
+    return { art: 'art-post-4', icon: 'machine' as const };
+  }
   if (key.includes('elevator') || key.includes('oyster')) {
     return { art: 'art-post-1', icon: 'oyster' as const };
   }
@@ -75,6 +78,30 @@ const getPostVisual = (title: string, url: string) => {
             <div
               class={`${art} flex aspect-square w-full items-center justify-center rounded-[6px] border border-[var(--site-hairline)] transition-colors group-hover:border-[var(--site-hairline-hover)] group-focus-visible:border-[var(--site-accent)]`}
             >
+              {icon === 'machine' && (
+                <svg
+                  viewBox="0 0 80 80"
+                  class="h-16 w-16 opacity-90"
+                  fill="none"
+                  stroke="rgba(255,255,255,0.75)"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="40" cy="40" r="16" fill="rgba(5,5,6,0.45)" stroke="var(--site-accent)" />
+                  <circle cx="40" cy="40" r="6" fill="color-mix(in srgb, var(--site-accent-soft) 30%, transparent)" stroke="var(--site-accent-soft)" />
+                  <line x1="40" y1="14" x2="40" y2="24" />
+                  <line x1="40" y1="56" x2="40" y2="66" />
+                  <line x1="14" y1="40" x2="24" y2="40" />
+                  <line x1="56" y1="40" x2="66" y2="40" />
+                  <line x1="21.6" y1="21.6" x2="28.7" y2="28.7" stroke="var(--site-accent-soft)" />
+                  <line x1="51.3" y1="51.3" x2="58.4" y2="58.4" stroke="var(--site-accent-soft)" />
+                  <line x1="58.4" y1="21.6" x2="51.3" y2="28.7" stroke="var(--site-accent-soft)" />
+                  <line x1="28.7" y1="51.3" x2="21.6" y2="58.4" stroke="var(--site-accent-soft)" />
+                </svg>
+              )}
+
               {icon === 'oyster' && (
                 <svg
                   viewBox="0 0 80 80"

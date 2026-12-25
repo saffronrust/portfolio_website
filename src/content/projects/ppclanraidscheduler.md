@@ -9,6 +9,8 @@ repoUrl: "https://github.com/saffronrust/ppclanraidscheduler"
 blogUrl: "https://saffronrust.blog/blog/how-chatgpt-saved-my-discord-bot/"
 blogTitle: "How ChatGPT Saved My Discord Bot"
 blogLabel: "Read the blog post"
+related:
+  - "verity-companion"
 tags:
   - "Node.js"
   - "JavaScript"

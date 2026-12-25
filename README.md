@@ -4,62 +4,60 @@ Personal engineering portfolio built with **Astro 7**, **Tailwind CSS v4**, and 
 
 ## Features
 
-- **Red & black default aesthetic** (`#050506` background, zinc surfaces/borders, `#ef4444` accent) with 5 theme presets (`red`, `crt`, `ado`, `zzz`, `prx`) synced globally across pages, browser `theme-color`, and SVG favicon
-- **Split-screen desktop layout** with sticky sidebar, scroll-spy spring indicator, mobile quick-jump pill bar, cursor spotlight, scroll progress hairline (`animation-timeline: scroll()`), and View Transition title morphing
-- **Lazy-loaded interactive BIOS / CLI Terminal** (`Ctrl+K`, `/`, or `` Ctrl+` ``) split into modular TypeScript files under `src/scripts/terminal/` (loaded on first open and cached across navigations; `wafer.ts` loaded on demand):
-  - Fast BIOS POST boot, quick-command chips, `Tab` autocomplete, persistent command history (`localStorage`), drag/resize/maximize, and mobile `visualViewport` height clamping
-  - Full website content accessible via CLI: `experience`, `education`, `contact`, `blog` (with reading time), `cat` (full project write-ups), `ls`/`tree`/`cd`/`open`, `resume`, `neofetch` (crisp inline SVG AMD logo)
-  - Interactive `wafer` die yield map (11×11 grid with edge-ring highlight and toggleable die bins)
-  - **20 core achievements + 1 hidden bonus** (`Lost in Memory` on the BIOS `404` page), tiered CSS unlock FX (`milestone`, `grand`, upgraded `platinum` fireworks), optional Web Audio chiptune sounds (`sound on|off|test`), and live `🏆 X/20` toggle badge
-- **Project Archive (`/projects`)** with client-side category filter chips and live search
-- **Project detail pages (`/projects/[slug]`)** with sticky desktop Table of Contents (collapsible on mobile), highlights, and companion blog links
-- **Blog integration** pulling latest posts and estimated reading times from `saffronrust.blog/rss/` at build time (with fallback list and daily GitHub Actions rebuild workflow)
-- **SEO, security & print ready**: `JSON-LD` `Person` schema, `public/robots.txt`, `public/_headers` (security headers & immutable caching), `sitemap-index.xml`, `1200×630` OpenGraph image, redacted `public/resume.pdf`, themed BIOS `404` page, optional cookieless Cloudflare Web Analytics beacon, and `@media print` rules
+- **OpenAI-inspired hybrid dark card UI** across every route (`/`, `/projects`, `/projects/[slug]`, `/contact`, and `/404`) with theme-reactive mesh banners, official organization/university SVG logos (`AMD`, `NTU`, `The University of Edinburgh`), and 5 global theme presets (`red`, `crt`, `ado`, `zzz`, `prx`) synced across pages, browser `theme-color`, and SVG favicon
+- **Split-screen desktop homepage** (`36% / 62%`) with sticky sidebar, GitHub/LinkedIn pill links, scroll-spy spring indicator, mobile quick-jump pill bar, cursor spotlight, asymmetric top-3 project spotlight (`1` full-width hero + `2` side-by-side), top-3 square-thumbnail writing grid, and View Transition title morphing
+- **Shared theme-reactive project artwork** (`src/components/ProjectArtwork.astro` + `src/data/projectVisuals.ts`) with optional frontmatter `icon` overrides and deterministic fallbacks for future projects and blog posts
+- **Filterable & searchable Project Archive (`/projects`)** featuring a **`Grid | Table` toggle**, year grouping (`2026`, `2025`, `2024`), sticky pill filter/search bar, empty-state card, and **build-time GitHub repo auto-discovery** (`src/data/github.ts`) alongside 9 curated Markdown/MDX write-ups
+- **Project detail pages (`/projects/[slug]`)** with hero banner card, highlights card, sticky desktop Table of Contents (collapsible on mobile), companion blog callout, structured **Related Projects** strip (`related:` frontmatter), and Prev/Next cards
+- **Lazy-loaded interactive BIOS / CLI Terminal** (`Ctrl+K`, `/`, or `` Ctrl+` ``) split into modular TypeScript files under `src/scripts/terminal/`:
+  - Fast BIOS POST boot, quick-command chips, `Tab` autocomplete, persistent command history, drag/resize/maximize, and mobile `visualViewport` height clamping
+  - Full website content accessible via CLI: `experience`, `education`, `contact`, `blog`, `cat` (full project write-ups), `ls`/`tree`/`cd`/`open` (synced with GitHub repos), `resume`, `neofetch`, and interactive `wafer` die yield map
+  - **20 core achievements + 1 hidden bonus** (`Lost in Memory` on `/404`), tiered CSS unlock FX (`milestone`, `grand`, `platinum`), optional Web Audio chiptune sounds, and live `🏆 X/20` toggle badge
+- **Build-time blog integration** pulling latest posts and estimated reading times from `saffronrust.blog/rss/` (with fallback list and daily GitHub Actions rebuild workflow)
+- **SEO, security & print ready**: `JSON-LD` `Person` schema, `public/robots.txt`, `public/_headers`, `sitemap-index.xml`, `1200×630` OpenGraph image, redacted `public/resume.pdf`, themed BIOS `404` page, optional cookieless Cloudflare Web Analytics beacon, and `@media print` rules
 
 ## Project Structure
 
 ```text
 .github/
 └── workflows/
-    └── daily-rebuild.yml       # Optional daily Cloudflare Pages deploy hook trigger
+    └── daily-rebuild.yml       # Daily Cloudflare Pages deploy hook trigger (blog + GitHub repos)
 public/
 ├── _headers                    # Cloudflare Pages security & cache headers
 ├── favicon.svg
+├── logos/                      # Official transparent SVG logos (amd, ntu, edinburgh)
 ├── og-image.png
 ├── resume.pdf
 └── robots.txt
 src/
 ├── components/
 │   ├── BackLink.astro
-│   ├── ExperienceSection.astro # Work experience + Education & Edinburgh exchange
-│   ├── ProjectCard.astro
+│   ├── ExperienceSection.astro # Experience & Education banner cards with official logos
+│   ├── ProjectArtwork.astro    # Shared theme-reactive SVG project artwork
+│   ├── ProjectCard.astro       # Homepage spotlight & side-by-side project cards
 │   ├── TerminalWidget.astro    # Markup + lightweight lazy-loading bootstrapper
-│   └── WritingSection.astro    # Recent posts from saffronrust.blog/rss/
+│   └── WritingSection.astro    # Top 3 posts from saffronrust.blog/rss/
 ├── content/
-│   └── projects/               # Markdown/MDX project entries
+│   └── projects/               # 9 Markdown/MDX project write-ups
 ├── content.config.ts           # Content Layer API collection schema
 ├── data/
 │   ├── blog.ts                 # Build-time RSS fetcher + reading-time estimator
+│   ├── github.ts               # Build-time public GitHub repo discovery
+│   ├── projectVisuals.ts       # Shared slug/category → art, icon & badge mapping
 │   └── site.ts                 # Profile, experience, education & contact links
 ├── layouts/
 │   └── BaseLayout.astro        # Meta, JSON-LD, View Transitions, spotlight & analytics
 ├── pages/
 │   ├── projects/
-│   │   ├── [slug].astro        # Detail page + sticky Table of Contents
-│   │   └── index.astro         # Filterable & searchable project archive
-│   ├── 404.astro               # Themed BIOS "Sector Not Found" page
-│   ├── contact.astro
+│   │   ├── [slug].astro        # Detail page + Related Projects + sticky TOC
+│   │   └── index.astro         # Year-grouped Grid/Table archive with search & filters
+│   ├── 404.astro               # Themed OpenAI-card BIOS "Sector Not Found" page
+│   ├── contact.astro           # GitHub & LinkedIn banner cards
 │   └── index.astro
 ├── scripts/
 │   └── terminal/               # Lazy-loaded terminal TypeScript modules
-│       ├── achievements.ts     # Achievements, sound controller & unlock FX
-│       ├── commands.ts         # CLI commands, easter eggs, autocomplete & SVG logo
-│       ├── engine.ts           # Terminal runtime, history, window controls & mobile clamp
-│       ├── themes.ts           # Theme presets & localStorage persistence
-│       ├── types.ts            # Shared interfaces
-│       └── wafer.ts            # On-demand interactive wafer yield map
 └── styles/
-    └── global.css              # Themes, animations, print & focus styles
+    └── global.css              # Themes, card/banner meshes, animations & print styles
 ```
 
 ## Local Development
@@ -81,4 +79,5 @@ npm run preview
 - **Node version**: `24` (auto-detected from `.node-version`)
 - **Optional environment variables / secrets**:
   - `PUBLIC_CF_WEB_ANALYTICS_TOKEN` (Cloudflare Pages env var) — enables the cookieless Web Analytics beacon
-  - `CLOUDFLARE_DEPLOY_HOOK_URL` (GitHub Actions secret) — enables the daily scheduled rebuild in `.github/workflows/daily-rebuild.yml` to refresh blog posts automatically
+  - `GITHUB_TOKEN` (optional Cloudflare Pages build env var) — raises GitHub API rate limit during build-time repo discovery
+  - `CLOUDFLARE_DEPLOY_HOOK_URL` (GitHub Actions secret) — enables daily scheduled rebuilds in `.github/workflows/daily-rebuild.yml`

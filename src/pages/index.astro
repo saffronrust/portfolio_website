@@ -29,7 +29,7 @@ const sectionLinks = [
     <header class="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:w-[36%] lg:flex-col lg:justify-between lg:py-20">
       <div>
         <h1 class="hero-stagger text-4xl font-bold tracking-tight text-zinc-100 sm:text-5xl" style="--stagger-i: 0;">
-          <a href="/" class="transition-colors hover:text-red-400">
+          <a href="/" class="transition-colors hover:text-[var(--site-accent)]">
             {SITE.name}
           </a>
         </h1>
@@ -52,7 +52,7 @@ const sectionLinks = [
                 >
                   <span
                     aria-hidden="true"
-                    class="nav-indicator mr-4 h-px w-8 bg-zinc-700 transition-all group-hover:w-16 group-hover:bg-zinc-200 group-focus-visible:w-16 group-focus-visible:bg-red-400 motion-reduce:transition-none"
+                    class="nav-indicator mr-4 h-px w-8 bg-zinc-700 transition-all group-hover:w-16 group-hover:bg-zinc-200 group-focus-visible:w-16 group-focus-visible:bg-[var(--site-accent)] motion-reduce:transition-none"
                   ></span>
                   <span class="nav-text text-xs font-bold uppercase tracking-widest text-zinc-500 transition-colors group-hover:text-zinc-200 group-focus-visible:text-zinc-200">
                     {section.label}
@@ -66,7 +66,7 @@ const sectionLinks = [
         <div class="hero-stagger mt-8 flex flex-wrap items-center gap-x-5 gap-y-2.5 text-xs font-semibold uppercase tracking-widest lg:mt-10" style="--stagger-i: 4;">
           <a
             href="/projects"
-            class="group inline-flex items-center text-zinc-300 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            class="group inline-flex items-center text-zinc-300 transition-colors hover:text-[var(--site-accent)] focus-visible:text-[var(--site-accent)]"
           >
             <span>Project Archive</span>
             <span
@@ -78,7 +78,7 @@ const sectionLinks = [
           </a>
           <a
             href="/contact"
-            class="group inline-flex items-center text-zinc-300 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            class="group inline-flex items-center text-zinc-300 transition-colors hover:text-[var(--site-accent)] focus-visible:text-[var(--site-accent)]"
           >
             <span>Contact</span>
             <span
@@ -97,7 +97,7 @@ const sectionLinks = [
             class="group inline-flex items-center gap-1.5 font-mono text-xs text-zinc-500 transition-colors hover:text-zinc-200 focus-visible:text-zinc-200"
             aria-label="Open interactive terminal widget"
           >
-            <span aria-hidden="true" class="text-red-400/80 transition-colors group-hover:text-red-400">&gt;_</span>
+            <span aria-hidden="true" class="text-[var(--site-accent)]/80 transition-colors group-hover:text-[var(--site-accent)]">&gt;_</span>
             <span>press / or Ctrl+K</span>
             <span aria-hidden="true" class="term-underscore-blink font-bold">_</span>
           </button>
@@ -153,12 +153,12 @@ const sectionLinks = [
     <main id="main-content" class="pt-12 lg:w-[62%] lg:py-20">
       <nav
         aria-label="Mobile quick section links"
-        class="mb-8 flex items-center gap-2 overflow-x-auto pb-1 lg:hidden"
+        class="mb-8 flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden"
       >
         {sectionLinks.map((section) => (
           <a
             href={`#${section.id}`}
-            class="shrink-0 rounded-full border border-zinc-800 bg-[var(--site-surface-alt)]/90 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-zinc-300 transition-colors hover:border-red-500/50 hover:text-red-300 focus-visible:border-red-500/70 focus-visible:text-red-300"
+            class="shrink-0 rounded-full border border-[var(--site-hairline)] bg-[var(--site-surface)] px-3 py-1 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-300 transition-colors hover:border-[var(--site-accent-border)] hover:text-[var(--site-accent-soft)] focus-visible:border-[var(--site-accent)] focus-visible:text-[var(--site-accent-soft)] sm:px-3.5 sm:py-1.5 sm:text-[11px]"
           >
             {section.label}
           </a>
@@ -184,7 +184,7 @@ const sectionLinks = [
             I graduated from <span class="font-medium text-zinc-100">Nanyang Technological University</span> (2022&ndash;2026) studying <span class="font-medium text-zinc-100">Mathematical and Computer Sciences</span>. My Final Year Project,{' '}
             <a
               href="/projects/daybreak"
-              class="font-medium text-zinc-100 underline decoration-red-500/45 underline-offset-4 transition-colors hover:text-red-400 hover:decoration-red-400"
+              class="font-medium text-zinc-100 underline decoration-[var(--site-accent-border)] underline-offset-4 transition-colors hover:text-[var(--site-accent)] hover:decoration-[var(--site-accent)]"
             >
               Daybreak
             </a>
@@ -230,9 +230,9 @@ const sectionLinks = [
         <div class="mt-8">
           <a
             href="/projects"
-            class="group inline-flex items-center font-semibold leading-tight text-zinc-100 transition-colors hover:text-red-400 focus-visible:text-red-400"
+            class="group inline-flex items-center font-semibold leading-tight text-zinc-100 transition-colors hover:text-[var(--site-accent)] focus-visible:text-[var(--site-accent)]"
           >
-            <span class="border-b border-transparent pb-px transition group-hover:border-red-400 motion-reduce:transition-none">
+            <span class="border-b border-transparent pb-px transition group-hover:border-[var(--site-accent)] motion-reduce:transition-none">
               View Full Project Archive
             </span>
             <svg
@@ -261,7 +261,7 @@ const sectionLinks = [
             href="https://astro.build/"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+            class="font-medium text-zinc-400 transition-colors hover:text-[var(--site-accent)]"
           >
             Astro
           </a>{' '}
@@ -270,7 +270,7 @@ const sectionLinks = [
             href="https://tailwindcss.com/"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+            class="font-medium text-zinc-400 transition-colors hover:text-[var(--site-accent)]"
           >
             Tailwind CSS
           </a>
@@ -279,7 +279,7 @@ const sectionLinks = [
             href="https://pages.cloudflare.com/"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+            class="font-medium text-zinc-400 transition-colors hover:text-[var(--site-accent)]"
           >
             Cloudflare Pages
           </a>
@@ -288,7 +288,7 @@ const sectionLinks = [
             href="https://brittanychiang.com/"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-zinc-400 transition-colors hover:text-red-400"
+            class="font-medium text-zinc-400 transition-colors hover:text-[var(--site-accent)]"
           >
             Brittany Chiang's personal website.
           </a>
