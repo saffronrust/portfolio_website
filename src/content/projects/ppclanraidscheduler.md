@@ -6,6 +6,9 @@ year: "2024"
 order: 8
 featured: false
 repoUrl: "https://github.com/saffronrust/ppclanraidscheduler"
+blogUrl: "https://saffronrust.blog/blog/how-chatgpt-saved-my-discord-bot/"
+blogTitle: "How ChatGPT Saved My Discord Bot"
+blogLabel: "Read the blog post"
 tags:
   - "Node.js"
   - "JavaScript"
