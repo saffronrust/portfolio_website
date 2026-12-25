@@ -31,7 +31,6 @@ public/
 └── robots.txt
 src/
 ├── components/
-│   ├── BackLink.astro
 │   ├── ExperienceSection.astro # Experience & Education banner cards with official logos
 │   ├── ProjectArtwork.astro    # Shared theme-reactive SVG project artwork
 │   ├── ProjectCard.astro       # Homepage spotlight & side-by-side project cards

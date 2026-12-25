@@ -11,6 +11,7 @@ export interface TerminalHandle {
   setOpen: (next: boolean, returnFocus?: boolean) => void;
   runCommand: (cmd: string) => void;
   syncCwdFromRoute: () => void;
+  syncTheme: (theme: ThemeName) => void;
   unlockAchievement: (id: string) => void;
 }
 
@@ -532,11 +533,19 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
   }
   window.addEventListener('resize', syncMobileViewport);
 
+  const syncTheme = (themeName: ThemeName) => {
+    currentTheme = themeName;
+    panel.setAttribute('data-term-theme', themeName);
+    if (els.syncBtn) els.syncBtn.textContent = `Site: ${themeName}`;
+    recordThemeTried(themeName);
+  };
+
   return {
     isOpen,
     setOpen,
     runCommand: (cmd: string) => runCommand(cmd),
     syncCwdFromRoute,
+    syncTheme,
     unlockAchievement: (id: string) => achievements.unlock(id),
   };
 }

@@ -52,6 +52,7 @@ const presets = [
       if (typeof window.__zjlSyncBrowserChrome === 'function') {
         window.__zjlSyncBrowserChrome(theme);
       }
+      window.dispatchEvent(new CustomEvent('zjl:theme-changed', { detail: theme }));
       syncDots(theme);
     };
 

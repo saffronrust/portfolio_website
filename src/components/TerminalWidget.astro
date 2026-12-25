@@ -387,5 +387,20 @@ const quickCommands = [
         void enginePromise.then((handle) => handle?.syncCwdFromRoute());
       }
     });
+
+    window.addEventListener('zjl:theme-changed', (event) => {
+      const next = (event as CustomEvent<string>).detail;
+      if (!['red', 'gold', 'ado', 'zzz', 'prx'].includes(next)) return;
+      if (enginePromise) {
+        void enginePromise.then((handle) => handle?.syncTheme(next as any));
+        return;
+      }
+      try {
+        const tried = JSON.parse(localStorage.getItem('zjl-terminal-themes-tried') || '[]');
+        if (Array.isArray(tried) && ['red', 'gold', 'ado', 'zzz', 'prx'].every((t) => tried.includes(t))) {
+          triggerLazyAchievement('rainbow_chaser');
+        }
+      } catch {}
+    });
   })();
 </script>
