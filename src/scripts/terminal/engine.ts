@@ -175,7 +175,7 @@ export function initTerminal(els: TerminalElements, data: TerminalData): Termina
     }
 
     pendingBootLines = lines.slice();
-    pendingBootLines.forEach((entry, idx) => {
+    pendingBootLines.forEach((_entry, idx) => {
       const timer = setTimeout(() => {
         const next = pendingBootLines.shift();
         if (next) renderBootLine(next);

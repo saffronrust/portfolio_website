@@ -109,8 +109,8 @@ html[data-site-theme="ado"] {
   --color-zinc-100: #f5eff0;
   --color-zinc-200: #bdbed3;
   --color-zinc-300: #bdbed3;
-  --color-zinc-400: #898ba4;
-  --color-zinc-500: #898ba4;
+  --color-zinc-400: #9ea1bd;
+  --color-zinc-500: #9ea1bd;
   --color-zinc-700: #3c3f56;
   --color-zinc-800: #2c2e47;
   --color-zinc-900: #171d3e;
@@ -223,7 +223,7 @@ html[data-site-theme="prx"] {
   --term-bg: #141325;
   --term-header-bg: #171d3e;
   --term-text: #f5eff0;
-  --term-muted: #898ba4;
+  --term-muted: #9ea1bd;
   --term-glow: rgba(145, 193, 231, 0.24);
   border-color: #3c3f56;
 }

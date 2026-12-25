@@ -107,7 +107,7 @@ function suggestCommand(unknown: string): string | null {
       best = candidate;
     }
   }
-  const maxAllowed = q.length <= 4 ? 1 : q.length <= 7 ? 2 : 3;
+  const maxAllowed = q.length <= 3 ? 1 : q.length <= 7 ? 2 : 3;
   return best && bestDist <= maxAllowed ? best : null;
 }
 
