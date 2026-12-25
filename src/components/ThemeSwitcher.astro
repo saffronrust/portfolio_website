@@ -13,7 +13,7 @@ const presets = [
 ];
 ---
 
-<div class="inline-flex items-center gap-1.5" role="group" aria-label="Site color theme">
+<div class="inline-flex items-center gap-0.5" role="group" aria-label="Site color theme">
   {presets.map((preset) => (
     <button
       type="button"
@@ -21,9 +21,14 @@ const presets = [
       title={`Theme: ${preset.label}`}
       aria-label={`Switch theme to ${preset.label}`}
       aria-pressed="false"
-      class="site-theme-dot h-3.5 w-3.5 rounded-full border border-white/20 transition-transform hover:scale-125 focus-visible:scale-125"
-      style={`background-color: ${preset.color};`}
-    ></button>
+      class="site-theme-dot group inline-flex h-6 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40"
+    >
+      <span
+        data-theme-swatch
+        class="h-3.5 w-3.5 rounded-full border border-white/20 transition-transform group-hover:scale-125 group-focus-visible:scale-125"
+        style={`background-color: ${preset.color};`}
+      ></span>
+    </button>
   ))}
 </div>
 
@@ -35,7 +40,10 @@ const presets = [
       document.querySelectorAll('[data-theme-dot]').forEach((btn) => {
         const active = btn.getAttribute('data-theme-dot') === theme;
         btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        btn.style.boxShadow = active ? `0 0 0 2px var(--site-bg), 0 0 0 3.5px ${btn.style.backgroundColor}` : '';
+        const swatch = btn.querySelector('[data-theme-swatch]');
+        if (swatch) {
+          swatch.style.boxShadow = active ? `0 0 0 2px var(--site-bg), 0 0 0 3.5px ${swatch.style.backgroundColor}` : '';
+        }
       });
     };
 
