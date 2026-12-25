@@ -21,7 +21,7 @@ highlights:
 
 ## Overview
 
-`systolic_array_digit_classifier` is the companion host software and demo-board firmware stack for my custom **2×2 INT4 weight-stationary systolic array ASIC** ([2x2_systolic_array](https://github.com/saffronrust/2x2_systolic_array)), taped out on the **Tiny Tapeout GF 26f** shuttle (GlobalFoundries 180 nm).
+`systolic_array_digit_classifier` is the companion host software and demo-board firmware stack for my custom [2x2 INT4 Systolic Array ASIC](/projects/2x2-systolic-array) ([GitHub](https://github.com/saffronrust/2x2_systolic_array)), taped out on the **Tiny Tapeout GF 26f** shuttle (GlobalFoundries 180 nm).
 
 It covers training, quantization, simulation, live handwritten digit inference, and on-chip Design-for-Test (DFT) characterization — working either on physical silicon or locally through a bit-exact software simulator.
 

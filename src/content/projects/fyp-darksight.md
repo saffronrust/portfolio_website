@@ -1,5 +1,5 @@
 ---
-title: "fyp_darksight"
+title: "Darksight — Final Year Project"
 summary: "An offensive data preprocessing tool designed to poison and disrupt Vision-Language Models (VLMs) using Nightshade, built as part of my Final Year Project."
 category: "Adversarial ML Defense"
 year: "2026"
@@ -20,7 +20,7 @@ highlights:
 
 ## Overview
 
-`fyp_darksight` is an offensive data preprocessing pipeline built as part of my Final Year Project to investigate how **Nightshade** data poisoning affects **Vision-Language Models (VLMs)**. It complements [Daybreak](/projects/daybreak), which focuses on defensive preprocessing to mitigate Nightshade perturbations.
+**Darksight** (`fyp_darksight`) is an offensive data preprocessing pipeline built as part of my Final Year Project to investigate how **Nightshade** data poisoning affects **Vision-Language Models (VLMs)**. It complements [Daybreak — Final Year Project](/projects/daybreak), which focuses on defensive preprocessing to mitigate Nightshade perturbations.
 
 ## Pipeline Workflow
 
