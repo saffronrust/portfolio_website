@@ -12,7 +12,16 @@ import ThemeSwitcher from '../../components/ThemeSwitcher.astro';
 import ProjectArtwork from '../../components/ProjectArtwork.astro';
 import { getProjectVisual } from '../../data/projectVisuals';
 import { SITE } from '../../data/site';
-import { getGitHubRepoProjects } from '../../data/github';
+import { getGitHubRepoProjects, getGitHubRepoCreatedDates } from '../../data/github';
+
+const normalizeRepoUrl = (url: string): string =>
+  url.trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+
+const yearFallbackMs = (year: string): number => {
+  const matches = year.match(/\d{4}/g);
+  const latest = matches ? Math.max(...matches.map(Number)) : 0;
+  return latest ? Date.UTC(latest, 0, 1) : 0;
+};
 
 const curatedProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
@@ -21,6 +30,7 @@ const curatedProjects = (await getCollection('projects')).sort(
 const githubRepos = await getGitHubRepoProjects(
   curatedProjects.map((p) => p.data.repoUrl)
 );
+const createdDates = await getGitHubRepoCreatedDates();
 
 const extractGroupYear = (year: string): string => {
   const matches = year.match(/\d{4}/g);
@@ -47,6 +57,9 @@ const archiveItems = [
       blogUrl: p.data.blogUrl,
       art: visual.art,
       icon: visual.icon,
+      sortOrder: p.data.order,
+      sortTime:
+        createdDates.get(normalizeRepoUrl(p.data.repoUrl)) ?? yearFallbackMs(p.data.year),
     };
   }),
   ...githubRepos.map((repo) => {
@@ -68,9 +81,14 @@ const archiveItems = [
       blogUrl: undefined,
       art: visual.art,
       icon: visual.icon,
+      sortOrder: 999,
+      sortTime: repo.createdAt ? new Date(repo.createdAt).getTime() : yearFallbackMs(repo.year),
     };
   }),
-];
+].sort((a, b) => {
+  if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+  return a.sortOrder - b.sortOrder;
+});
 
 const categorySet = new Set(archiveItems.map((p) => p.category));
 const filterCategories = ['All', ...Array.from(categorySet)];

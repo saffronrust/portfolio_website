@@ -11,6 +11,7 @@ export interface GitHubRepoProject {
   liveUrl?: string;
   tags: string[];
   pushedAt: string;
+  createdAt: string;
   stars: number;
 }
 
@@ -25,6 +26,7 @@ interface RawGitHubRepo {
   archived?: boolean;
   private?: boolean;
   pushed_at?: string;
+  created_at?: string;
   stargazers_count?: number;
 }
 
@@ -111,6 +113,24 @@ export const getGitHubRepoPushDates = async (): Promise<Map<string, number>> => 
 };
 
 /**
+ * Returns a map of normalized repository URL → `created_at` Unix timestamp (ms)
+ * for all public repos, reusing the build-time cached API response so `/projects`
+ * can sort projects chronologically by creation date.
+ */
+export const getGitHubRepoCreatedDates = async (): Promise<Map<string, number>> => {
+  const repos = await fetchPublicRepos();
+  const map = new Map<string, number>();
+  for (const repo of repos) {
+    if (!repo.html_url || !repo.created_at) continue;
+    const ts = new Date(repo.created_at).getTime();
+    if (!Number.isNaN(ts)) {
+      map.set(normalizeRepoUrl(repo.html_url), ts);
+    }
+  }
+  return map;
+};
+
+/**
  * Discovers public GitHub repositories for the project archive and terminal CLI
  * once per build. Excludes forks, archived/private repos, entries in `IGNORED_REPOS`,
  * repos without a description, and any URL present in `excludeRepoUrls` so curated
@@ -160,6 +180,7 @@ export const getGitHubRepoProjects = async (
         liveUrl: normalizeLiveUrl(repo.homepage),
         tags,
         pushedAt: repo.pushed_at || '',
+        createdAt: repo.created_at || '',
         stars: typeof repo.stargazers_count === 'number' ? repo.stargazers_count : 0,
       };
     });

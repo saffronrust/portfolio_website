@@ -9,6 +9,7 @@ export type ProjectIcon =
   | 'housing'
   | 'verity'
   | 'wave'
+  | 'tablet'
   | 'default';
 
 export interface ProjectVisual {
@@ -81,6 +82,10 @@ export function getProjectVisual(
     art = 'art-verity';
     icon = 'verity';
     badge = 'Raid Companion';
+  } else if (s.includes('kindle')) {
+    art = 'art-post-2';
+    icon = 'tablet';
+    badge = 'E-Ink · Python';
   } else {
     const arts = ['art-silicon', 'art-daybreak', 'art-alpha', 'art-verity', 'art-post-2'];
     art = arts[hashString(s) % arts.length];

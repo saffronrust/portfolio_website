@@ -6,7 +6,7 @@ year: "2026"
 order: 10
 featured: false
 repoUrl: "https://github.com/saffronrust/kindle-dashboard"
-icon: "default"
+icon: "tablet"
 tags:
   - "Python"
   - "Pillow"
