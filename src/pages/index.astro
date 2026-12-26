@@ -8,19 +8,49 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ExperienceSection from '../components/ExperienceSection.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectCard, { type HomepageProject } from '../components/ProjectCard.astro';
 import WritingSection from '../components/WritingSection.astro';
 import ThemeSwitcher from '../components/ThemeSwitcher.astro';
 import { SITE } from '../data/site';
-import { getGitHubRepoProjects } from '../data/github';
+import { getGitHubRepoProjects, getGitHubRepoPushDates } from '../data/github';
+
+const normalizeRepoUrl = (url: string): string =>
+  url.trim().toLowerCase().replace(/\/+$/, '').replace(/\.git$/, '');
+
+const yearFallbackMs = (year: string): number => {
+  const matches = year.match(/\d{4}/g);
+  const latest = matches ? Math.max(...matches.map(Number)) : 0;
+  return latest ? Date.UTC(latest, 0, 1) : 0;
+};
 
 const allProjects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
 );
-const projects = allProjects.filter((project) => project.data.featured).slice(0, 3);
 const githubRepos = await getGitHubRepoProjects(
   allProjects.map((project) => project.data.repoUrl)
 );
+const pushDates = await getGitHubRepoPushDates();
+
+const combinedProjects: HomepageProject[] = [
+  ...allProjects.map((entry) => ({
+    kind: 'curated' as const,
+    entry,
+    sortTime:
+      pushDates.get(normalizeRepoUrl(entry.data.repoUrl)) ?? yearFallbackMs(entry.data.year),
+  })),
+  ...githubRepos.map((repo) => ({
+    kind: 'github' as const,
+    repo,
+    sortTime: repo.pushedAt ? new Date(repo.pushedAt).getTime() : yearFallbackMs(repo.year),
+  })),
+].sort((a, b) => {
+  if (b.sortTime !== a.sortTime) return b.sortTime - a.sortTime;
+  const orderA = a.kind === 'curated' ? a.entry.data.order : 999;
+  const orderB = b.kind === 'curated' ? b.entry.data.order : 999;
+  return orderA - orderB;
+});
+
+const projects = combinedProjects.slice(0, 3);
 const totalArchiveCount = allProjects.length + githubRepos.length;
 
 const sectionLinks = [

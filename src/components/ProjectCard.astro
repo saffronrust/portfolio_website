@@ -1,23 +1,43 @@
 ---
 /**
  * Homepage project card supporting an asymmetric full-width spotlight layout
- * (`spotlight: true`, `sm:col-span-2`) for the featured flagship project and
- * compact side-by-side cards for the remaining featured items.
+ * (`spotlight: true`, `sm:col-span-2`) for the most recent project and compact
+ * side-by-side cards for the next two. Supports both curated Content Collection
+ * write-ups and auto-discovered public GitHub repositories.
  */
 import type { CollectionEntry } from 'astro:content';
+import type { GitHubRepoProject } from '../data/github';
 import ProjectArtwork from './ProjectArtwork.astro';
 import { getProjectVisual } from '../data/projectVisuals';
 
+export type HomepageProject =
+  | { kind: 'curated'; entry: CollectionEntry<'projects'>; sortTime: number }
+  | { kind: 'github'; repo: GitHubRepoProject; sortTime: number };
+
 interface Props {
-  project: CollectionEntry<'projects'>;
+  project: HomepageProject;
   index?: number;
   spotlight?: boolean;
 }
 
 const { project, index, spotlight = false } = Astro.props;
-const detailHref = `/projects/${project.id}`;
+const isCurated = project.kind === 'curated';
+const id = isCurated ? project.entry.id : project.repo.id;
+const title = isCurated ? project.entry.data.title : project.repo.title;
+const summary = isCurated ? project.entry.data.summary : project.repo.summary;
+const category = isCurated ? project.entry.data.category : project.repo.category;
+const year = isCurated ? project.entry.data.year : project.repo.year;
+const repoUrl = isCurated ? project.entry.data.repoUrl : project.repo.repoUrl;
+const liveUrl = isCurated ? project.entry.data.liveUrl : project.repo.liveUrl;
+const blogUrl = isCurated ? project.entry.data.blogUrl : undefined;
+const blogTitle = isCurated ? project.entry.data.blogTitle : undefined;
+const blogLabel = isCurated ? project.entry.data.blogLabel : undefined;
+const tags = isCurated ? project.entry.data.tags : project.repo.tags;
+const iconOverride = isCurated ? project.entry.data.icon : undefined;
+const detailHref = isCurated ? `/projects/${project.entry.id}` : undefined;
+const primaryHref = detailHref ?? repoUrl;
 const indexLabel = typeof index === 'number' ? String(index + 1).padStart(2, '0') : '00';
-const visual = getProjectVisual(project.id, project.data.category, project.data.icon, 'card');
+const visual = getProjectVisual(id, category, iconOverride, 'card');
 ---
 
 <article
@@ -37,27 +57,29 @@ const visual = getProjectVisual(project.id, project.data.category, project.data.
 
   <div class={`flex flex-1 flex-col ${spotlight ? 'p-6' : 'p-5'}`}>
     <p class="font-mono text-xs text-[var(--site-accent-soft)]">
-      {indexLabel} &middot; {project.data.category} &middot; {project.data.year}
+      {indexLabel} &middot; {category} &middot; {year}
     </p>
 
     <h3 class={`mt-1.5 font-semibold tracking-tight text-zinc-100 ${spotlight ? 'text-xl' : 'text-base'}`}>
       <a
-        href={detailHref}
+        href={primaryHref}
+        target={detailHref ? undefined : '_blank'}
+        rel={detailHref ? undefined : 'noopener noreferrer'}
         class="group/link transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
       >
-        <span transition:name={`project-title-${project.id}`}>
-          {project.data.title}
+        <span transition:name={isCurated ? `project-title-${id}` : undefined}>
+          {title}
         </span>
       </a>
     </h3>
 
     <p class="mt-2 text-sm leading-relaxed text-zinc-400">
-      {project.data.summary}
+      {summary}
     </p>
 
     <div class="mt-auto pt-4">
       <div class="flex flex-wrap gap-1.5" aria-label="Technologies used">
-        {project.data.tags.slice(0, spotlight ? 5 : 3).map((tag) => (
+        {tags.slice(0, spotlight ? 5 : 3).map((tag) => (
           <span class="rounded-full border border-[var(--site-accent-border)] bg-[var(--site-accent-bg)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--site-accent-soft)]">
             {tag}
           </span>
@@ -66,16 +88,16 @@ const visual = getProjectVisual(project.id, project.data.category, project.data.
 
       <div class="mt-3.5 flex flex-wrap items-center gap-4 border-t border-[var(--site-hairline)] pt-3 text-xs font-medium text-zinc-300">
         <a
-          href={project.data.repoUrl}
+          href={repoUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
         >
           GitHub &#8599;
         </a>
-        {project.data.liveUrl && (
+        {liveUrl && (
           <a
-            href={project.data.liveUrl}
+            href={liveUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
@@ -83,20 +105,22 @@ const visual = getProjectVisual(project.id, project.data.category, project.data.
             Live App &#8599;
           </a>
         )}
-        <a
-          href={detailHref}
-          class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
-        >
-          Write-up &rarr;
-        </a>
-        {project.data.blogUrl && (
+        {detailHref && (
           <a
-            href={project.data.blogUrl}
+            href={detailHref}
+            class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
+          >
+            Write-up &rarr;
+          </a>
+        )}
+        {blogUrl && (
+          <a
+            href={blogUrl}
             target="_blank"
             rel="noopener noreferrer"
             class="transition-colors hover:text-[var(--site-accent-soft)] focus-visible:text-[var(--site-accent-soft)]"
           >
-            {project.data.blogTitle ? `${project.data.blogTitle} (Blog)` : (project.data.blogLabel ?? 'Read Post')} &#8599;
+            {blogTitle ? `${blogTitle} (Blog)` : (blogLabel ?? 'Read Post')} &#8599;
           </a>
         )}
       </div>

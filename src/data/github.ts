@@ -93,6 +93,24 @@ const fetchPublicRepos = async (): Promise<RawGitHubRepo[]> => {
 };
 
 /**
+ * Returns a map of normalized repository URL → `pushed_at` Unix timestamp (ms)
+ * for all public repos, reusing the build-time cached API response so curated
+ * write-ups can be sorted chronologically alongside auto-discovered repos.
+ */
+export const getGitHubRepoPushDates = async (): Promise<Map<string, number>> => {
+  const repos = await fetchPublicRepos();
+  const map = new Map<string, number>();
+  for (const repo of repos) {
+    if (!repo.html_url || !repo.pushed_at) continue;
+    const ts = new Date(repo.pushed_at).getTime();
+    if (!Number.isNaN(ts)) {
+      map.set(normalizeRepoUrl(repo.html_url), ts);
+    }
+  }
+  return map;
+};
+
+/**
  * Discovers public GitHub repositories for the project archive and terminal CLI
  * once per build. Excludes forks, archived/private repos, entries in `IGNORED_REPOS`,
  * repos without a description, and any URL present in `excludeRepoUrls` so curated
