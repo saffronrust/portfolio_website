@@ -1,6 +1,6 @@
 ---
 title: "Kindle Voyage E-Ink Desk Dashboard"
-summary: "Lightweight Windows-hosted E-Ink desk dashboard for a repurposed Kindle Voyage (1448×1072, 300 PPI) featuring PC telemetry, live SMTC media with dithered cover art, localized weather, Gmail alerts, and smart auto-sleep."
+summary: "Windows-hosted E-Ink desk dashboard for Kindle Voyage with PC stats, live media, weather, and Gmail."
 category: "Embedded & Tools"
 year: "2026"
 order: 10

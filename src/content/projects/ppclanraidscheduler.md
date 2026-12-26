@@ -1,6 +1,6 @@
 ---
 title: "ppclanraidscheduler"
-summary: "A Discord bot built to coordinate weekly Destiny 2 raid timings for my clan, reading and writing directly to Google Sheets as a lightweight database."
+summary: "Discord bot for coordinating Destiny 2 clan raids using Google Sheets as a lightweight database."
 category: "Discord Bot"
 year: "2024"
 order: 8

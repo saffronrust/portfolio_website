@@ -1,6 +1,6 @@
 ---
 title: "Darksight — Final Year Project"
-summary: "An offensive data preprocessing tool designed to poison and disrupt Vision-Language Models (VLMs) using Nightshade, built as part of my Final Year Project."
+summary: "Offensive preprocessing tool that poisons Vision-Language Models (VLMs) using Nightshade."
 category: "Adversarial ML Defense"
 year: "2026"
 order: 6

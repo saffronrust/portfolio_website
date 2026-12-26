@@ -1,6 +1,6 @@
 ---
 title: "Systolic Array Digit Classifier"
-summary: "8×8 handwritten digit classifier host software, quantized MLP training pipeline, and RP2040/RP2350 MicroPython firmware for the Tiny Tapeout 2×2 INT4 systolic array ASIC."
+summary: "Quantized 8×8 digit classifier, PyQt6 client, and RP2040 firmware for the 2×2 systolic array ASIC."
 category: "Silicon & FPGA"
 year: "2026"
 order: 5

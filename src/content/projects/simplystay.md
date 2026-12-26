@@ -1,6 +1,6 @@
 ---
 title: "SimplyStay"
-summary: "A web application built for SC2006 Software Engineering to help young adults in Singapore navigate and explore the public housing market."
+summary: "Web app helping young adults in Singapore navigate and explore the public housing market."
 category: "Web Engineering"
 year: "2024"
 order: 9

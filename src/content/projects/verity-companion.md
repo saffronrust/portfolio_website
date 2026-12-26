@@ -1,6 +1,6 @@
 ---
 title: "VerityCompanion"
-summary: "Mobile-optimized Next.js companion web app deployed on Vercel for Destiny 2's Salvation's Edge 4th raid encounter (Verity), featuring an outside-room solver, step-by-step inside-room guide, and encounter tips."
+summary: "Mobile Next.js companion app and solver for Destiny 2's Verity raid encounter."
 category: "Web Engineering"
 year: "2024"
 order: 4

@@ -1,6 +1,6 @@
 ---
 title: "fyp_filter"
-summary: "A quick Python script and notebook helper to convert CCDS AY25/26 Final Year Project listings from HTML to CSV and filter them interactively."
+summary: "Python script and notebook to convert CCDS FYP listings to CSV and filter them interactively."
 category: "Python Tooling"
 year: "2025"
 order: 7

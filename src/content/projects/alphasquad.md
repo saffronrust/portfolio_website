@@ -1,6 +1,6 @@
 ---
 title: "AlphaSquad"
-summary: "An AI for the board game Squadro built using Monte Carlo Tree Search (MCTS) and reinforcement learning."
+summary: "AI for the board game Squadro built with Monte Carlo Tree Search and reinforcement learning."
 category: "AI & Game Theory"
 year: "2025"
 order: 3
